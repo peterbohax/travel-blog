@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const SRC = process.env.TRAVEL_JSON || `${process.env.HOME}/Documents/Projects/Personal/travel-app/data/travel-app.json`;
 const d = JSON.parse(readFileSync(SRC, 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
-const START = '2026-01-01'; // the blog covers this year's travels only
+const START = '2026-10-02'; // the trip starts here: leaving Europe for Asia
 
 // Night by night: a short trip overrides the long base it overlaps with, so returning to a base shows as a new arrival.
 const nights = new Map();
