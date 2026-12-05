@@ -55,7 +55,8 @@ js(`window.__sync = 'pending'; (async () => {
 const listing = await until('window.__sync');
 if (listing.startsWith('ERR')) throw new Error(listing);
 
-const MEDIA = /\.(jpe?g|heic|heif|png|mp4|mov)$/i;
+// --photos skips videos (they take much longer to convert)
+const MEDIA = process.argv.includes('--photos') ? /\.(jpe?g|heic|heif|png)$/i : /\.(jpe?g|heic|heif|png|mp4|mov)$/i;
 const existing = await gh('contents/public/media?ref=main');
 const have = new Set(existing.ok ? (await existing.json()).map((f) => parse(f.name).name) : []);
 const outName = (f) => {
