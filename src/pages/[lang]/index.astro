@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import stops from '../../data/trips.json';
 import { ui, langs, otherLang, countryName, type Lang } from '../../i18n/ui';
 import { posts, slugOf, photosOf } from '../../lib';
 
@@ -9,33 +10,41 @@ export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
 const date = new Intl.DateTimeFormat(lang === 'hu' ? 'hu-HU' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
-const feed = await Promise.all(
-  (await posts(lang)).map(async (p) => ({ p, slug: slugOf(p.id), Content: (await render(p)).Content })),
-);
+
+// Every arrival is an entry; a post sits under the arrival in its first place.
+const all = await Promise.all((await posts(lang)).map(async (p) => ({ p, slug: slugOf(p.id), Content: (await render(p)).Content })));
+const entries = [...stops].reverse().map((s) => ({ ...s, posts: all.filter(({ p }) => p.data.places[0] === s.city) }));
 ---
 <Base lang={lang} altPath={`/${otherLang(lang)}/`}>
-  {feed.length === 0 && <p class="wrap narrow muted">{t.noStories}</p>}
-  {feed.map(({ p, slug, Content }) => {
-    const cover = p.data.cover ?? photosOf(slug)[0];
-    return (
-      <article class="post">
-        <header class="wrap narrow">
-          <p class="muted meta">{date.format(p.data.date)} · {countryName(p.data.country, lang)}</p>
-          <h2><a href={`/${lang}/posts/${slug}/`}>{p.data.title}</a>{p.data.draft && <span class="badge">{t.draft}</span>}</h2>
-        </header>
-        {cover && <Image class="cover" src={cover} alt="" width={1360} quality={78} />}
-        <div class="wrap narrow body"><Content /></div>
-      </article>
-    );
-  })}
+  {entries.map((e) => (
+    <article class="entry">
+      <header class="wrap narrow">
+        <p class="muted meta">{date.format(new Date(e.from))}{e.now ? ` · ${t.now}` : ` · ${t.nights(e.nights)}`}</p>
+        <h2>{e.city} <span class="muted country">{countryName(e.cc, lang)}</span></h2>
+      </header>
+      {e.posts.map(({ p, slug, Content }) => {
+        const cover = p.data.cover ?? photosOf(slug)[0];
+        return (
+          <div class="post">
+            <h3 class="wrap narrow"><a href={`/${lang}/posts/${slug}/`}>{p.data.title}</a>{p.data.draft && <span class="badge">{t.draft}</span>}</h3>
+            {cover && <Image class="cover" src={cover} alt="" width={1360} quality={78} />}
+            <div class="wrap narrow body"><Content /></div>
+          </div>
+        );
+      })}
+    </article>
+  ))}
 </Base>
 
 <style>
-  .post { padding-block: 8px 48px; border-bottom: 1px solid var(--line); margin-bottom: 40px; }
-  .post:last-child { border-bottom: 0; }
-  .meta { margin: 0 0 4px; font-size: 0.9rem; }
-  .post h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 16px; }
-  .post h2 a { text-decoration: none; }
-  .cover { display: block; width: calc(100% - 32px); max-width: 680px; height: auto; margin: 0 auto 20px; border-radius: 6px; }
-  .body { font-size: 1.08rem; }
+  .entry { padding-block: 4px 20px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .entry:last-child { border-bottom: 0; }
+  .meta { margin: 0 0 2px; font-size: 0.9rem; }
+  .entry h2 { font-size: 1.5rem; margin: 0; }
+  .country { font-family: var(--sans); font-size: 1rem; font-weight: 400; }
+  .post { margin-top: 18px; }
+  .post h3 { font-size: 1.25rem; margin: 0 auto 12px; }
+  .post h3 a { text-decoration: none; }
+  .cover { display: block; width: calc(100% - 32px); max-width: 680px; height: auto; margin: 0 auto 16px; border-radius: 6px; }
+  .body { font-size: 1.05rem; }
 </style>
