@@ -11,7 +11,6 @@ const list = await posts(lang);
 ---
 <Base lang={lang} altPath={`/${otherLang(lang)}/`}>
   <section class="wrap">
-    <h2>{t.stories}</h2>
     {list.length === 0 && <p class="muted">{t.noStories}</p>}
     <div class="grid">
       {list.map((p) => {

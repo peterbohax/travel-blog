@@ -17,8 +17,7 @@ const fullTitle = title ? `${title} · ${t.siteTitle}` : t.siteTitle;
   </head>
   <body>
     <header class="wrap top">
-      <a class="brand" href={`/${lang}/`}>{t.siteTitle}</a>
-      <nav><a class="lang" href={`/${lang}/route/`}>{t.routeLink}</a> <a class="lang" href={altPath} hreflang={otherLang(lang)}>{t.other}</a></nav>
+      <nav><a class="lang" href={`/${lang}/`}>{t.stories}</a> <a class="lang" href={`/${lang}/route/`}>{t.routeLink}</a> <a class="lang" href={altPath} hreflang={otherLang(lang)}>{t.other}</a></nav>
     </header>
     <main><slot /></main>
   </body>
@@ -40,7 +39,7 @@ const fullTitle = title ? `${title} · ${t.siteTitle}` : t.siteTitle;
   img { max-width: 100%; height: auto; display: block; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
   .narrow { max-width: 680px; }
-  .top { display: flex; justify-content: space-between; align-items: baseline; padding-block: 22px; }
+  .top { display: flex; justify-content: flex-end; align-items: baseline; padding-block: 22px; }
   .brand { font-family: var(--serif); font-size: 1.25rem; text-decoration: none; }
   .lang { color: var(--muted); font-size: 0.9rem; margin-left: 16px; }
   .foot { color: var(--muted); font-size: 0.85rem; padding-block: 48px; }
