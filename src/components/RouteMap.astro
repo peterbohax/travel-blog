@@ -1,20 +1,24 @@
 ---
-import trips from '../data/trips.json';
+import stops from '../data/trips.json';
 import { ui, countryName, type Lang } from '../i18n/ui';
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
-const points = trips.flatMap((c) => c.cities.filter((x) => x.coords).map((x) => ({ name: x.name, coords: x.coords })));
+const date = new Intl.DateTimeFormat(lang === 'hu' ? 'hu-HU' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+const points = stops.filter((s) => s.coords).map((s) => ({ name: s.city, coords: s.coords }));
+const list = [...stops].reverse();
 ---
 <div id="map" data-points={JSON.stringify(points)}></div>
-<ol class="route">
-  {trips.map((c) => (
-    <li>
-      <strong>{countryName(c.cc, lang)}</strong>
-      <span class="muted"> · {t.days(c.days)}</span>
-      <div class="muted small">{c.cities.map((x) => x.name).join(' · ')}</div>
-    </li>
-  ))}
-</ol>
+<table class="route">
+  <tbody>
+    {list.map((s) => (
+      <tr class={s.now ? 'now' : ''}>
+        <td class="date">{date.format(new Date(s.from))}</td>
+        <td><strong>{s.city}</strong> <span class="muted">{countryName(s.cc, lang)}</span></td>
+        <td class="n">{s.now ? t.now : t.nights(s.nights)}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -23,9 +27,8 @@ const points = trips.flatMap((c) => c.cities.filter((x) => x.coords).map((x) => 
     const el = document.getElementById('map');
     const pts = JSON.parse(el.dataset.points);
     const map = L.map(el, { scrollWheelZoom: false });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 18,
-    }).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { attribution: 'Esri', maxZoom: 16 }).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, pane: 'shadowPane' }).addTo(map);
     const line = pts.map((p) => p.coords);
     L.polyline(line, { color: '#b4532a', weight: 2, opacity: 0.7, dashArray: '4 6' }).addTo(map);
     pts.forEach((p) => L.circleMarker(p.coords, { radius: 5, color: '#b4532a', fillOpacity: 0.9 }).bindTooltip(p.name).addTo(map));
@@ -35,7 +38,10 @@ const points = trips.flatMap((c) => c.cities.filter((x) => x.coords).map((x) => 
 
 <style>
   #map { height: 420px; border-radius: 8px; border: 1px solid var(--line); }
-  .route { columns: 2 260px; padding-left: 1.2em; margin-top: 24px; }
-  .route li { break-inside: avoid; margin-bottom: 12px; }
-  .small { font-size: 0.88rem; }
+  .route { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 0.95rem; }
+  .route td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+  .route .date { white-space: nowrap; color: var(--muted); width: 1%; }
+  .route .n { text-align: right; white-space: nowrap; color: var(--muted); }
+  .route .now td { color: var(--accent); }
+  .route .now strong { color: var(--accent); }
 </style>
