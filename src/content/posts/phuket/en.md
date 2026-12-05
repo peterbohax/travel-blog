@@ -1,7 +1,7 @@
 ---
 title: "Phuket and Ao Nang"
 summary: "Three weeks in southern Thailand."
-order: 6
+order: 7
 country: TH
 places: ["Phuket", "Ao Nang"]
 draft: true

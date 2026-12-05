@@ -1,7 +1,7 @@
 ---
 title: "Phuket és Ao Nang"
 summary: "Három hét Dél-Thaiföldön."
-order: 6
+order: 7
 country: TH
 places: ["Phuket", "Ao Nang"]
 draft: true
