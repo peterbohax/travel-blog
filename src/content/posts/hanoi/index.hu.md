@@ -5,4 +5,3 @@ place: "Hanoi"
 draft: true
 ---
 
-<!-- Írj ide pár sort, vagy csak az en.md-t, és futtasd: npm run translate -- hanoi -->
