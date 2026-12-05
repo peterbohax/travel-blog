@@ -92,7 +92,7 @@ for (const f of todo) {
       input = join(tmp, `${parse(f.name).name}.jpg`);
       execFileSync('sips', ['-s', 'format', 'jpeg', raw, '--out', input], { stdio: 'ignore' });
     }
-    await sharp(input).rotate().resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toFile(join(OUT, `${f.base}.jpg`));
+    await sharp(input).rotate().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 78, mozjpeg: true, progressive: true }).toFile(join(OUT, `${f.base}.jpg`));
   }
   const file = readdirSync(OUT).find((x) => parse(x).name === f.base);
   // Upload as a blob now (so nothing piles up locally); one commit for the whole batch at the end = one site rebuild.
