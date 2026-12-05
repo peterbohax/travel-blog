@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import stops from '../../data/trips.json';
+import dayTrips from '../../data/daytrips.json';
 import { ui, langs, otherLang, countryName, type Lang } from '../../i18n/ui';
 import { posts, slugOf, photosOf } from '../../lib';
 
@@ -13,13 +14,14 @@ const date = new Intl.DateTimeFormat(lang === 'hu' ? 'hu-HU' : 'en-GB', { year: 
 
 // Every arrival is an entry; a post sits under the arrival in its first place.
 const all = await Promise.all((await posts(lang)).map(async (p) => ({ p, slug: slugOf(p.id), Content: (await render(p)).Content })));
-const entries = [...stops].reverse().map((s) => ({ ...s, posts: all.filter(({ p }) => p.data.places[0] === s.city) }));
+const timeline = [...stops, ...dayTrips].sort((a, b) => b.from.localeCompare(a.from));
+const entries = timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => p.data.places[0] === s.city) }));
 ---
 <Base lang={lang} altPath={`/${otherLang(lang)}/`}>
   {entries.map((e) => (
     <article class="entry">
       <header class="wrap narrow">
-        <p class="muted meta">{date.format(new Date(e.from))}{e.now ? ` · ${t.now}` : ` · ${t.nights(e.nights)}`}</p>
+        <p class="muted meta">{date.format(new Date(e.from))}{e.dayTrip ? ` · ${t.dayTrip}` : e.now ? ` · ${t.now}` : ` · ${t.nights(e.nights)}`}</p>
         <h2>{e.city} <span class="muted country">{countryName(e.cc, lang)}</span></h2>
       </header>
       {e.posts.map(({ p, slug, Content }) => {
