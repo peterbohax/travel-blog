@@ -35,7 +35,7 @@ const entries = [...timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => vi
       {e.posts.map(({ p, slug, Content }) => {
         return (
           <div class="post">
-            <h3 class="wrap narrow"><a href={`/${lang}/posts/${slug}/`}>{p.data.title}</a>{p.data.draft && <span class="badge">{t.draft}</span>}</h3>
+            <h3 class="wrap narrow" hidden={p.data.title.trim() === p.data.place}><a href={`/${lang}/posts/${slug}/`}>{p.data.title}</a>{p.data.draft && <span class="badge">{t.draft}</span>}</h3>
             {p.data.cover && <Image class="cover" src={p.data.cover} alt="" width={1360} quality={78} />}
             <Media items={p.data.media} />
             <div class="wrap narrow body"><Content /></div>

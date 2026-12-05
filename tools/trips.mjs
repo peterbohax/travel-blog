@@ -32,6 +32,15 @@ for (const k of [...nights.keys()].sort()) {
   prevDay = k;
 }
 
+// A short hop (≤2 nights) away from a base doesn't split the base: the base stays one stop, the hop is listed on its own.
+for (let i = 1; i < stops.length - 1; i++) {
+  const [a, hop, b] = [stops[i - 1], stops[i], stops[i + 1]];
+  if (a.city === b.city && hop.nights <= 2) {
+    a.nights += hop.nights + b.nights;
+    stops.splice(i + 1, 1);
+  }
+}
+
 // The stop that runs past today is where I am now.
 const current = d.stays.find((s) => s.from <= today && s.to > today && s.city === stops.at(-1)?.city);
 if (current) stops.at(-1).now = true;
