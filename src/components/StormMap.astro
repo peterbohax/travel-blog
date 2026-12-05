@@ -6,10 +6,11 @@ interface Props {
   flight: { from: [number, number]; to: [number, number]; label: string };
   highlight: string; // track time (YYYYMMDDHH) to draw the gale-force wind field around
   highlightLabel: string;
+  bounds?: [[number, number], [number, number]];
   lang: string;
 }
-const { track, flight, highlight, highlightLabel, lang } = Astro.props;
-const data = JSON.stringify({ track, flight, highlight, highlightLabel, lang });
+const { track, flight, highlight, highlightLabel, bounds, lang } = Astro.props;
+const data = JSON.stringify({ track, flight, highlight, highlightLabel, bounds, lang });
 ---
 <figure class="storm">
   <div class="storm-map" data-storm={data}></div>
@@ -19,7 +20,7 @@ const data = JSON.stringify({ track, flight, highlight, highlightLabel, lang });
 <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script is:inline>
   document.querySelectorAll('.storm-map').forEach((el) => {
-    const { track, flight, highlight, highlightLabel, lang } = JSON.parse(el.dataset.storm);
+    const { track, flight, highlight, highlightLabel, bounds, lang } = JSON.parse(el.dataset.storm);
     const map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25 });
     // Esri light gray: English labels everywhere (OSM shows local scripts in China/Taiwan)
     const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
@@ -32,8 +33,9 @@ const data = JSON.stringify({ track, flight, highlight, highlightLabel, lang });
 
     const h = track.find((p) => p.t === highlight);
     if (h) {
-      L.circle([h.lat, h.lon], { radius: h.r34nm * 1852, color: '#c62828', weight: 1, fillOpacity: 0.12 }).addTo(map)
-        .bindTooltip(highlightLabel, { permanent: true, direction: 'top', className: 'storm-tip' });
+      // gale-force (34 kt) wind field as an outline, so the map under it stays readable
+      const gale = L.circle([h.lat, h.lon], { radius: h.r34nm * 1852, color: '#ef6c00', weight: 2, dashArray: '6 5', fill: false }).addTo(map);
+      L.marker([h.lat + 0.6, h.lon - 1.6], { opacity: 0 }).addTo(map).bindTooltip(highlightLabel, { permanent: true, direction: 'center', className: 'storm-tip gale' });
     }
     L.polyline(track.map((p) => [p.lat, p.lon]), { color: '#333', weight: 2, opacity: 0.6 }).addTo(map);
     track.forEach((p) => {
@@ -47,14 +49,15 @@ const data = JSON.stringify({ track, flight, highlight, highlightLabel, lang });
     L.circleMarker(flight.from, { radius: 6, color: '#b4532a', fillOpacity: 1 }).addTo(map);
     L.marker(flight.to, { icon: L.divIcon({ className: 'storm-x', html: '✕', iconSize: [22, 22] }) }).addTo(map);
 
-    map.fitBounds(L.latLngBounds([...line, ...track.map((p) => [p.lat, p.lon])]), { padding: [30, 30] });
+    map.fitBounds(bounds ?? L.latLngBounds([...line, ...track.map((p) => [p.lat, p.lon])]), { padding: bounds ? [0, 0] : [30, 30] });
   });
 </script>
 
 <style is:global>
-  .storm { margin: 16px 0 24px; }
-  .storm-map { height: min(70vh, 560px); width: 100%; }
+  .storm { margin: 28px 0 24px; }
+  .storm-map { height: min(70vh, 560px); width: 100%; border-radius: 6px; }
   .storm-tip { font: 12px/1.3 var(--sans); padding: 2px 6px; }
   .storm-tip.flight { color: #b4532a; font-weight: 600; }
+  .storm-tip.gale { color: #ef6c00; font-weight: 600; }
   .storm-x { color: #c62828; font: 700 22px/22px var(--sans); text-align: center; text-shadow: 0 0 3px #fff; }
 </style>

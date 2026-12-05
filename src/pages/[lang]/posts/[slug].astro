@@ -30,9 +30,12 @@ const gallery = post.data.cover ? photos : photos.slice(1);
       <h1>{post.data.title}{post.data.draft && <span class="badge">{t.draft}</span>}</h1>
       <p class="lead">{post.data.summary}</p>
     </header>
-    {stormTrack && <StormMap track={stormTrack} flight={storm.flight} highlight={storm.highlight} highlightLabel={storm.highlightLabel} lang={lang} />}
-    {!stormTrack && hero && <Image class="hero" src={hero} alt="" width={1600} quality={78} loading="eager" />}
-    <div class="wrap narrow body"><Content /></div>
+    {hero && <Image class="hero" src={hero} alt="" width={1600} quality={78} loading="eager" />}
+    {post.data.coverCredit && <p class="wrap credit-line"><a href={post.data.coverCredit.url} rel="noopener">{post.data.coverCredit.text}</a></p>}
+    <div class="wrap narrow body">
+      <Content />
+      {stormTrack && <StormMap track={stormTrack} flight={storm.flight} highlight={storm.highlight} highlightLabel={storm.highlightLabel} bounds={storm.bounds} lang={lang} />}
+    </div>
     {gallery.length > 0 && (
       <div class="wrap gallery">
         {gallery.map((src) => (
@@ -48,7 +51,9 @@ const gallery = post.data.cover ? photos : photos.slice(1);
   .head { padding-block: 24px 16px; }
   .head h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 4px 0 8px; }
   .lead { font-size: 1.2rem; font-family: var(--serif); margin: 0; }
-  .hero { width: 100%; max-height: 78vh; object-fit: cover; margin: 16px 0 24px; }
+  .hero { width: 100%; max-width: 1080px; max-height: 78vh; object-fit: cover; margin: 16px auto 0; }
+  .credit-line { color: var(--muted); font-size: 0.8rem; margin: 6px auto 24px; text-align: right; }
+  .credit-line a { color: inherit; }
   .body { font-size: 1.08rem; }
   .body :global(img) { border-radius: 6px; margin: 28px 0 8px; }
   .body :global(img + em), .body :global(p:has(img) em) { display: block; color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }

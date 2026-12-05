@@ -13,6 +13,7 @@ const posts = defineCollection({
       country: z.string().length(2),
       places: z.array(z.string()).default([]),
       cover: image().optional(),
+      coverCredit: z.object({ text: z.string(), url: z.string().url() }).optional(),
       draft: z.boolean().default(false),
       storm: z
         .object({
@@ -20,6 +21,7 @@ const posts = defineCollection({
           flight: z.object({ from: z.tuple([z.number(), z.number()]), to: z.tuple([z.number(), z.number()]), label: z.string() }),
           highlight: z.string(),
           highlightLabel: z.string(),
+          bounds: z.tuple([z.tuple([z.number(), z.number()]), z.tuple([z.number(), z.number()])]).optional(),
         })
         .optional(),
     }),
