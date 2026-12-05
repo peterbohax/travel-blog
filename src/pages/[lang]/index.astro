@@ -16,20 +16,21 @@ const date = new Intl.DateTimeFormat(lang === 'hu' ? 'hu-HU' : 'en-GB', { year: 
 // Every arrival is an entry; a post sits under the arrival in its first place.
 const all = await Promise.all((await posts(lang)).map(async (p) => ({ p, slug: slugOf(p.id), Content: (await render(p)).Content })));
 const timeline = [...stops, ...dayTrips].sort((a, b) => b.from.localeCompare(a.from));
-// A post goes under one arrival: the latest visit to its place that started on or before the post's date.
-const home = (p) => {
-  const visits = timeline.filter((s) => s.city === p.data.place);
-  const day = p.data.date.toISOString().slice(0, 10);
-  return visits.find((s) => s.from <= day) ?? visits.at(-1);
-};
-const entries = timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => home(p) === s) }));
+// A post sits under the visit to its place that covers the post's date; a post about something that happened
+// outside a visit (e.g. a cancelled trip) gets its own entry on its own date.
+const dayOf = (p) => p.data.date.toISOString().slice(0, 10);
+const end = (s) => { const d = new Date(s.from); d.setUTCDate(d.getUTCDate() + (s.nights || 1)); return d.toISOString().slice(0, 10); };
+const visitOf = (p) => timeline.find((s) => s.city === p.data.place && s.from <= dayOf(p) && (s.now || dayOf(p) < end(s)));
+const loose = all.filter(({ p }) => !visitOf(p)).map((x) => ({ from: dayOf(x.p), loose: true, posts: [x] }));
+const entries = [...timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => visitOf(p) === s) })), ...loose]
+  .sort((a, b) => b.from.localeCompare(a.from));
 ---
 <Base lang={lang} altPath={`/${otherLang(lang)}/`}>
   {entries.map((e) => (
     <article class="entry">
       <header class="wrap narrow">
-        <p class="muted meta">{date.format(new Date(e.from))}{e.dayTrip ? ` · ${t.dayTrip}` : e.now ? ` · ${t.now}` : ` · ${t.nights(e.nights)}`}</p>
-        <h2>{e.city} <span class="muted country">{countryName(e.cc, lang)}</span></h2>
+        <p class="muted meta">{date.format(new Date(e.from))}{e.loose ? '' : e.dayTrip ? ` · ${t.dayTrip}` : e.now ? ` · ${t.now}` : ` · ${t.nights(e.nights)}`}</p>
+        {!e.loose && <h2>{e.city} <span class="muted country">{countryName(e.cc, lang)}</span></h2>}
       </header>
       {e.posts.map(({ p, slug, Content }) => {
         return (

@@ -1,6 +1,6 @@
 ---
 title: "Taipei, take two"
-date: 2026-11-03
+date: 2026-10-23
 place: "Taipei"
 cover: ../../../assets/taipei/champi-over-taiwan.jpg
 ---
