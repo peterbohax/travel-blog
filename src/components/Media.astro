@@ -6,13 +6,69 @@ const { items = [] } = Astro.props as { items: string[] };
   <div class={`media n${Math.min(items.length, 3)}`}>
     {items.map((src) => isVideo(src)
       ? <video src={src} controls playsinline preload="metadata"></video>
-      : <a href={src}><img src={src} alt="" loading="lazy" decoding="async" /></a>)}
+      : <img src={src} alt="" loading="lazy" decoding="async" data-full={src} />)}
   </div>
 )}
+
 <style>
-  .media { display: grid; gap: 8px; max-width: 680px; width: calc(100% - 32px); margin: 0 auto 16px; }
+  .media { display: grid; gap: 8px; align-items: start; max-width: 680px; width: calc(100% - 32px); margin: 0 auto 16px; }
   .media.n2 { grid-template-columns: 1fr 1fr; }
   .media.n3 { grid-template-columns: 1fr 1fr 1fr; }
-  .media img, .media video { width: 100%; height: 100%; max-height: 70vh; object-fit: cover; border-radius: 6px; display: block; background: var(--line); }
-  .media.n1 img, .media.n1 video { object-fit: contain; height: auto; }
+  /* Each photo keeps its own shape: no cropping, no stretching. */
+  .media img, .media video { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--line); }
+  .media img { cursor: zoom-in; }
+</style>
+
+<script is:inline>
+  // One shared photo viewer for the page: click to open, arrows/swipe to move, Esc or click outside to close.
+  (() => {
+    if (window.__viewer) return;
+    window.__viewer = true;
+    const box = document.createElement('div');
+    box.className = 'viewer';
+    box.innerHTML = '<button class="v-prev" aria-label="Previous">‹</button><img alt=""><button class="v-next" aria-label="Next">›</button><button class="v-close" aria-label="Close">×</button>';
+    document.body.appendChild(box);
+    const big = box.querySelector('img');
+    let list = [], i = 0, x0 = null;
+    const show = (n) => { i = (n + list.length) % list.length; big.src = list[i].dataset.full; box.classList.toggle('single', list.length < 2); };
+    const close = () => { box.classList.remove('open'); document.body.style.overflow = ''; };
+    document.addEventListener('click', (e) => {
+      const img = e.target.closest('.media img[data-full]');
+      if (!img) return;
+      list = [...img.closest('.media').querySelectorAll('img[data-full]')];
+      show(list.indexOf(img));
+      box.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+    box.addEventListener('click', (e) => {
+      if (e.target.closest('.v-prev')) return show(i - 1);
+      if (e.target.closest('.v-next')) return show(i + 1);
+      if (e.target !== big) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!box.classList.contains('open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(i - 1);
+      if (e.key === 'ArrowRight') show(i + 1);
+    });
+    box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+      x0 = null;
+    });
+  })();
+</script>
+
+<style is:global>
+  .viewer { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.92); }
+  .viewer.open { display: flex; }
+  .viewer img { max-width: 94vw; max-height: 92vh; object-fit: contain; }
+  .viewer button { position: absolute; background: none; border: 0; color: #fff; font: 300 44px/1 system-ui, sans-serif; padding: 12px 16px; cursor: pointer; opacity: 0.8; }
+  .viewer button:hover { opacity: 1; }
+  .viewer .v-prev { left: 4px; top: 50%; transform: translateY(-50%); }
+  .viewer .v-next { right: 4px; top: 50%; transform: translateY(-50%); }
+  .viewer .v-close { top: 4px; right: 8px; font-size: 36px; }
+  .viewer.single .v-prev, .viewer.single .v-next { display: none; }
 </style>
