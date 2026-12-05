@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npx wrangler pages deploy dist --project-name bohacs-blog --branch main --commit-dirty=true
         env:
