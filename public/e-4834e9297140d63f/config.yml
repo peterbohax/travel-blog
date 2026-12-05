@@ -23,6 +23,8 @@ collections:
     label_singular: Post
     folder: src/content/posts
     path: "{{slug}}/index"
+    media_folder: /public/media
+    public_folder: /media
     create: true
     slug: "{{slug}}"
     i18n: true
