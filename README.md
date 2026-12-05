@@ -10,10 +10,12 @@ Static Astro site on Cloudflare Pages (free: unlimited static traffic, no Worker
 New story = copy an existing folder, change the front matter.
 
 ## Photos from the phone
-- **Default:** on the iPhone, add the photos to an album named after the story (e.g. `hanoi`). iCloud syncs it to the Mac. Then run `npm run photos -- hanoi`.
-- **From the NAS:** sync the phone to the NAS (Synology Photos / QNAP Qfile / Immich auto-backup), mount the share in Finder, then run `npm run photos -- hanoi "/Volumes/<share>/<folder>"`.
+Phone → NAS (DS920+) → Mac → blog:
+1. One-time setup on the phone: in the **Synology Drive** app, turn on Photo Backup with the destination `My Drive/PhoneBackup`.
+2. Synology Drive Client on the Mac syncs My Drive to `~/Movies/TV`, so the backup shows up in `~/Movies/TV/PhoneBackup`.
+3. `npm run photos -- <story>` picks the photos taken during that story's stays, within 60 km of its places (60 photos max). Delete the ones you don't want.
 
-Photos get resized to 2400px, rotated, and stripped of all metadata, GPS included. The first photo becomes the cover unless `cover:` is set.
+Photos get resized to 2400px and rotated; all metadata, GPS included, is stripped. HEIC files are converted. The first photo becomes the cover unless `cover:` is set.
 
 ## Route
 `src/data/trips.json` is regenerated on every build from the travel app's data. It includes finished stays only, with no dates and no upcoming locations.
