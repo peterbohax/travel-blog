@@ -36,6 +36,6 @@ collections:
     fields:
       - { name: title, label: Title, widget: string, i18n: true }
       - { name: date, label: Date, widget: datetime, time_format: false, format: "YYYY-MM-DD", i18n: duplicate }
-      - { name: place, label: Place, widget: select, options: ["Hanoi","Ha Long Bay (Lan Ha Bay, Cat Ba)","Taipei","Luang Prabang","Phuket","Ao Nang","Ho Chi Minh City"], i18n: duplicate }
+      - { name: place, label: Place, widget: select, options: ["Hanoi","Ha Long Bay (Lan Ha Bay, Cat Ba)","Taipei","Luang Prabang","Phuket","Ao Nang","Tonsai Beach","Ho Chi Minh City"], i18n: duplicate }
       - { name: media, label: Photos & videos, widget: file, multiple: true, accept: "image/*,video/*", required: false, default: [], i18n: duplicate }
       - { name: body, label: Text, widget: markdown, required: false, buttons: [bold, italic, link, heading-two, quote, bulleted-list, numbered-list], editor_components: [], i18n: true }

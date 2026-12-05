@@ -1,3 +1,22 @@
 [
-  { "city": "Ha Long Bay (Lan Ha Bay, Cat Ba)", "cc": "VN", "from": "2026-10-13", "dayTrip": true, "coords": [20.79, 107.05] }
+  {
+    "city": "Ha Long Bay (Lan Ha Bay, Cat Ba)",
+    "cc": "VN",
+    "from": "2026-10-13",
+    "dayTrip": true,
+    "coords": [
+      20.79,
+      107.05
+    ]
+  },
+  {
+    "city": "Tonsai Beach",
+    "cc": "TH",
+    "from": "2026-11-14",
+    "dayTrip": true,
+    "coords": [
+      8.0118,
+      98.832
+    ]
+  }
 ]
