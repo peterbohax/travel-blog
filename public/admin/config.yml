@@ -1,0 +1,37 @@
+backend:
+  name: github
+  repo: peterbohax/travel-blog
+  branch: main
+  commit_messages:
+    create: "New post: {{slug}}"
+    update: "Edit post: {{slug}}"
+    delete: "Delete post: {{slug}}"
+
+media_folder: ""
+public_folder: ""
+
+i18n:
+  structure: multiple_files
+  locales: [en, hu]
+  default_locale: en
+
+collections:
+  - name: posts
+    label: Posts
+    label_singular: Post
+    folder: src/content/posts
+    path: "{{slug}}/index"
+    create: true
+    slug: "{{slug}}"
+    i18n: true
+    summary: "{{date}} · {{title}}"
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title, widget: string, i18n: true }
+      - { name: summary, label: One-line summary, widget: string, i18n: true }
+      - { name: date, label: Date, widget: datetime, time_format: false, format: "YYYY-MM-DD", i18n: duplicate }
+      - { name: country, label: Country code (VN, TH, TW…), widget: string, pattern: ["^[A-Z]{2}$", "Two capital letters"], i18n: duplicate }
+      - { name: places, label: Places (first one = the arrival it belongs to), widget: list, i18n: duplicate }
+      - { name: cover, label: Cover image, widget: image, required: false, i18n: true }
+      - { name: draft, label: Draft (hidden), widget: boolean, default: false, i18n: duplicate }
+      - { name: body, label: Text, widget: markdown, i18n: true }

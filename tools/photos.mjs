@@ -34,7 +34,7 @@ let files;
 if (folder) files = walk(folder);
 else {
   if (!existsSync(BACKUP)) throw new Error(`phone backup not found at ${BACKUP}`);
-  const places = [...readFileSync(join(story, 'en.md'), 'utf8').matchAll(/places: \[(.*)\]/g)][0][1].split(',').map((s) => s.trim().replace(/^"|"$/g, ''));
+  const places = [...readFileSync(join(story, 'index.en.md'), 'utf8').matchAll(/places: \[(.*)\]/g)][0][1].split(',').map((s) => s.trim().replace(/^"|"$/g, ''));
   const travel = JSON.parse(readFileSync(TRAVEL, 'utf8'));
   const stays = travel.stays.filter((s) => places.includes(s.city));
   const spots = places.map((p) => travel.coords[p]).filter(Boolean);

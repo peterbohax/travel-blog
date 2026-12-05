@@ -1,8 +1,13 @@
 // Builds src/data/trips.json from the travel app's data: every stop in order, with arrival date and nights.
 // Stops start on or before today; future plans are never published.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const SRC = process.env.TRAVEL_JSON || `${process.env.HOME}/Documents/Projects/Personal/travel-app/data/travel-app.json`;
+// Cloudflare's builder has no travel-app data: keep the committed trips.json there.
+if (!existsSync(SRC)) {
+  console.log('travel data not found, keeping src/data/trips.json');
+  process.exit(0);
+}
 const d = JSON.parse(readFileSync(SRC, 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
 const START = '2026-10-02'; // the trip starts here: leaving Europe for Asia

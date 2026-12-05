@@ -2,9 +2,9 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// One folder per story: en.md, hu.md and a photos/ folder filled by `npm run photos`.
+// One folder per post: index.en.md, index.hu.md and its images (layout used by the /admin editor).
 const posts = defineCollection({
-  loader: glob({ pattern: '*/{en,hu}.md', base: './src/content/posts' }),
+  loader: glob({ pattern: '*/index.{en,hu}.md', base: './src/content/posts', generateId: ({ entry }) => entry.replace(/\/index\.(en|hu)\.md$/, '/$1') }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
