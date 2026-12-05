@@ -1,9 +1,7 @@
 ---
 title: "Phuket"
-summary: "Három hét Dél-Thaiföldön."
 date: 2026-11-09
-country: TH
-places: ["Phuket"]
+place: "Phuket"
 draft: true
 ---
 

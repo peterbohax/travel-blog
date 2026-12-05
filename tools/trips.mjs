@@ -38,3 +38,14 @@ if (current) stops.at(-1).now = true;
 
 writeFileSync(new URL('../src/data/trips.json', import.meta.url), JSON.stringify(stops, null, 2) + '\n');
 console.log(`${stops.length} stops`);
+
+// Keep the editor's place list in sync with the stops.
+import { readdirSync } from 'node:fs';
+const pub = new URL('../public/', import.meta.url);
+const dir = readdirSync(pub).find((d) => d.startsWith('e-'));
+if (dir) {
+  const cfg = new URL(`${dir}/config.yml`, pub);
+  const day = JSON.parse(readFileSync(new URL('../src/data/daytrips.json', import.meta.url), 'utf8'));
+  const places = [...new Set([...stops, ...day].sort((a, b) => a.from.localeCompare(b.from)).map((s) => s.city))];
+  writeFileSync(cfg, readFileSync(cfg, 'utf8').replace(/(name: place,.*?options: )\[[^\]]*\]/, `$1${JSON.stringify(places)}`));
+}

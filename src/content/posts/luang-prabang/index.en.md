@@ -1,9 +1,7 @@
 ---
 title: "Luang Prabang"
-summary: "A few slow days on the Mekong."
 date: 2026-11-05
-country: LA
-places: ["Luang Prabang"]
+place: "Luang Prabang"
 draft: true
 ---
 

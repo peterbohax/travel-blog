@@ -1,9 +1,7 @@
 ---
 title: "Luang Prabang"
-summary: "Pár lassú nap a Mekong partján."
 date: 2026-11-05
-country: LA
-places: ["Luang Prabang"]
+place: "Luang Prabang"
 draft: true
 ---
 

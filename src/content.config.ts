@@ -8,10 +8,9 @@ const posts = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      summary: z.string(),
       date: z.coerce.date(),
-      country: z.string().length(2),
-      places: z.array(z.string()).default([]),
+      place: z.string(),
+      media: z.array(z.string()).default([]), // /media/… files picked in the editor (NAS photos and videos)
       cover: image().optional(),
       coverCredit: z.object({ text: z.string(), url: z.string().url() }).optional(),
       draft: z.boolean().default(false),

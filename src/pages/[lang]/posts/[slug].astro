@@ -3,7 +3,8 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import { ui, langs, otherLang, countryName, type Lang } from '../../../i18n/ui';
-import { posts, slugOf, photosOf } from '../../../lib';
+import Media from '../../../components/Media.astro';
+import { posts, slugOf, countryOf } from '../../../lib';
 
 export async function getStaticPaths() {
   const paths = [];
@@ -15,29 +16,20 @@ const lang = Astro.params.lang as Lang;
 const slug = Astro.params.slug;
 const t = ui[lang];
 const { Content } = await render(post);
-const photos = photosOf(slug);
-const hero = post.data.cover ?? photos[0];
-const gallery = post.data.cover ? photos : photos.slice(1);
+const hero = post.data.cover;
 ---
-<Base lang={lang} title={post.data.title} description={post.data.summary} altPath={`/${otherLang(lang)}/posts/${slug}/`}>
+<Base lang={lang} title={post.data.title} description={post.data.title} altPath={`/${otherLang(lang)}/posts/${slug}/`}>
   <article>
     <header class="wrap narrow head">
-      <p class="muted">{countryName(post.data.country, lang)}{post.data.places.length > 0 && ` · ${post.data.places.join(' · ')}`}</p>
+      <p class="muted">{countryName(countryOf(post.data.place), lang)} · {post.data.place}</p>
       <h1>{post.data.title}{post.data.draft && <span class="badge">{t.draft}</span>}</h1>
-      <p class="lead">{post.data.summary}</p>
     </header>
     {hero && <Image class="hero" src={hero} alt="" width={1600} quality={78} loading="eager" />}
     {post.data.coverCredit && <p class="wrap credit-line"><a href={post.data.coverCredit.url} rel="noopener">{post.data.coverCredit.text}</a></p>}
+    <Media items={post.data.media} />
     <div class="wrap narrow body">
       <Content />
     </div>
-    {gallery.length > 0 && (
-      <div class="wrap gallery">
-        {gallery.map((src) => (
-          <a href={src.src}><Image src={src} alt="" width={900} quality={75} /></a>
-        ))}
-      </div>
-    )}
     <p class="wrap narrow"><a href={`/${lang}/`}>← {t.back}</a></p>
   </article>
 </Base>

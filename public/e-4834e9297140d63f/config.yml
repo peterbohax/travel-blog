@@ -9,8 +9,8 @@ backend:
     update: "Edit post: {{slug}}"
     delete: "Delete post: {{slug}}"
 
-media_folder: ""
-public_folder: ""
+media_folder: public/media
+public_folder: /media
 
 i18n:
   structure: multiple_files
@@ -26,14 +26,12 @@ collections:
     create: true
     slug: "{{slug}}"
     i18n: true
-    summary: "{{date}} · {{title}}"
+    summary: "{{date}} · {{place}} · {{title}}"
     sortable_fields: [date, title]
     fields:
       - { name: title, label: Title, widget: string, i18n: true }
-      - { name: summary, label: One-line summary, widget: string, i18n: true }
       - { name: date, label: Date, widget: datetime, time_format: false, format: "YYYY-MM-DD", i18n: duplicate }
-      - { name: country, label: Country code (VN, TH, TW…), widget: string, pattern: ["^[A-Z]{2}$", "Two capital letters"], i18n: duplicate }
-      - { name: places, label: Places (first one = the arrival it belongs to), widget: list, i18n: duplicate }
-      - { name: cover, label: Cover image, widget: image, required: false, i18n: true }
+      - { name: place, label: Place, widget: select, options: ["Hanoi","Ha Long Bay (Lan Ha Bay, Cat Ba)","Taipei","Luang Prabang","Phuket","Ao Nang","Ho Chi Minh City"], i18n: duplicate }
+      - { name: media, label: Photos & videos, widget: file, multiple: true, accept: "image/*,video/*", required: false, default: [], i18n: duplicate }
       - { name: draft, label: Draft (hidden), widget: boolean, default: false, i18n: duplicate }
-      - { name: body, label: Text, widget: markdown, i18n: true }
+      - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, quote, bulleted-list, numbered-list], editor_components: [], i18n: true }

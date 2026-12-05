@@ -5,7 +5,8 @@ import Base from '../../layouts/Base.astro';
 import stops from '../../data/trips.json';
 import dayTrips from '../../data/daytrips.json';
 import { ui, langs, otherLang, countryName, type Lang } from '../../i18n/ui';
-import { posts, slugOf, photosOf } from '../../lib';
+import Media from '../../components/Media.astro';
+import { posts, slugOf } from '../../lib';
 
 export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
 const lang = Astro.params.lang as Lang;
@@ -15,7 +16,7 @@ const date = new Intl.DateTimeFormat(lang === 'hu' ? 'hu-HU' : 'en-GB', { year: 
 // Every arrival is an entry; a post sits under the arrival in its first place.
 const all = await Promise.all((await posts(lang)).map(async (p) => ({ p, slug: slugOf(p.id), Content: (await render(p)).Content })));
 const timeline = [...stops, ...dayTrips].sort((a, b) => b.from.localeCompare(a.from));
-const entries = timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => p.data.places[0] === s.city) }));
+const entries = timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => p.data.place === s.city) }));
 ---
 <Base lang={lang} altPath={`/${otherLang(lang)}/`}>
   {entries.map((e) => (
@@ -25,11 +26,11 @@ const entries = timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => p.data
         <h2>{e.city} <span class="muted country">{countryName(e.cc, lang)}</span></h2>
       </header>
       {e.posts.map(({ p, slug, Content }) => {
-        const cover = p.data.cover ?? photosOf(slug)[0];
         return (
           <div class="post">
             <h3 class="wrap narrow"><a href={`/${lang}/posts/${slug}/`}>{p.data.title}</a>{p.data.draft && <span class="badge">{t.draft}</span>}</h3>
-            {cover && <Image class="cover" src={cover} alt="" width={1360} quality={78} />}
+            {p.data.cover && <Image class="cover" src={p.data.cover} alt="" width={1360} quality={78} />}
+            <Media items={p.data.media} />
             <div class="wrap narrow body"><Content /></div>
           </div>
         );
