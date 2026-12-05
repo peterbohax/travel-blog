@@ -18,11 +18,11 @@ const t = ui[lang];
 const { Content } = await render(post);
 const hero = post.data.cover;
 ---
-<Base lang={lang} title={post.data.title} description={post.data.title} altPath={`/${otherLang(lang)}/posts/${slug}/`}>
+<Base lang={lang} title={post.data.place} description={post.data.place} altPath={`/${otherLang(lang)}/posts/${slug}/`}>
   <article>
     <header class="wrap narrow head">
       <p class="muted">{countryName(countryOf(post.data.place), lang)} · {post.data.place}</p>
-      <h1>{post.data.title}{post.data.draft && <span class="badge">{t.draft}</span>}</h1>
+      <h1>{post.data.place}</h1>
     </header>
     {hero && <Image class="hero" src={hero} alt="" width={1600} quality={78} loading="eager" />}
     {post.data.coverCredit && <p class="wrap credit-line"><a href={post.data.coverCredit.url} rel="noopener">{post.data.coverCredit.text}</a></p>}

@@ -29,12 +29,11 @@ collections:
     media_folder: /public/media
     public_folder: /media
     create: true
-    slug: "{{slug}}"
+    slug: "{{fields.place}}-{{year}}{{month}}{{day}}"
     i18n: true
-    summary: "{{date}} · {{place}} · {{title}}"
-    sortable_fields: [date, title]
+    summary: "{{date}} · {{place}}"
+    sortable_fields: [date, place]
     fields:
-      - { name: title, label: Title, widget: string, i18n: true }
       - { name: date, label: Date, widget: datetime, time_format: false, format: "YYYY-MM-DD", i18n: duplicate }
       - { name: place, label: Place, widget: select, options: ["Hanoi","Ha Long Bay (Lan Ha Bay, Cat Ba)","Taipei","Luang Prabang","Phuket","Ao Nang","Tonsai Beach","Ho Chi Minh City"], i18n: duplicate }
       - { name: media, label: Photos & videos, widget: file, multiple: true, accept: "image/*,video/*", required: false, default: [], i18n: duplicate }
