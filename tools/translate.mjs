@@ -1,34 +1,49 @@
-#!/usr/bin/env node
-// Fills the missing language of a story with the local Qwen model (LM Studio).
-//   npm run translate -- <slug>      → translates whichever of en.md / hu.md you edited last into the other one
+// Fills in the missing language of every post (English ↔ Hungarian) with the local model in LM Studio.
+//   npm run translate
+// Only the text is translated; the other fields are already shared between the two languages.
 import { execFileSync, spawn } from 'node:child_process';
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 
-spawn(`${process.env.HOME}/.claude/bin/battery-guard.sh`, [String(process.pid)], { stdio: 'ignore', detached: true }).unref();
+spawn(`${homedir()}/.claude/bin/battery-guard.sh`, [String(process.pid)], { stdio: 'ignore', detached: true }).unref();
 
-const slug = process.argv[2];
-if (!slug) throw new Error('usage: npm run translate -- <slug>');
-const dir = new URL(`../src/content/posts/${slug}/`, import.meta.url).pathname;
-const [from, to] = statSync(dir + 'index.en.md').mtimeMs >= statSync(dir + 'index.hu.md').mtimeMs ? ['en', 'hu'] : ['hu', 'en'];
+const MODEL = execFileSync(`${homedir()}/.claude/bin/localmodel`, ['fast'], { encoding: 'utf8' }).trim();
+try { execFileSync(`${homedir()}/.lmstudio/bin/lms`, ['load', MODEL, '-y'], { stdio: 'ignore' }); } catch {}
+
+const dir = new URL('../src/content/posts/', import.meta.url).pathname;
 const names = { en: 'English', hu: 'Hungarian' };
-const MODEL = process.env.LMS_MODEL || 'qwen/qwen3.8-27b';
+const split = (s) => { const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(s); return { head: m[1], body: m[2].trim() }; };
 
-try { execFileSync(`${process.env.HOME}/.lmstudio/bin/lms`, ['load', MODEL, '-y'], { stdio: 'ignore' }); } catch {}
+async function translate(text, from, to) {
+  const res = await fetch('http://localhost:1235/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: MODEL,
+      temperature: 0.2,
+      chat_template_kwargs: { enable_thinking: false },
+      messages: [
+        { role: 'system', content: `Translate this travel blog text from ${names[from]} to ${names[to]}. Keep the author's casual, personal voice, the Markdown formatting and place names. Output only the translation.` },
+        { role: 'user', content: text },
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error(`LM Studio: ${res.status} ${await res.text()}`);
+  return (await res.json()).choices[0].message.content.trim();
+}
 
-const res = await fetch('http://localhost:1235/v1/chat/completions', {
-  method: 'POST',
-  headers: { 'content-type': 'application/json' },
-  body: JSON.stringify({
-    model: MODEL,
-    temperature: 0.3,
-    chat_template_kwargs: { enable_thinking: false },
-    messages: [
-      { role: 'system', content: `Translate this Markdown travel blog post from ${names[from]} to ${names[to]}. Keep the YAML front matter keys, numbers, country code, place names and Markdown structure unchanged; translate only the title, summary and body text. Keep the author's casual, personal voice. Output only the translated file.` },
-      { role: 'user', content: readFileSync(dir + `index.${from}.md`, 'utf8') },
-    ],
-  }),
-});
-if (!res.ok) throw new Error(`LM Studio: ${res.status} ${await res.text()}`);
-const text = (await res.json()).choices[0].message.content.replace(/^```\w*\n|\n```\s*$/g, '').trim();
-writeFileSync(dir + `index.${to}.md`, text + '\n');
-console.log(`${from}.md → ${to}.md`);
+let done = 0;
+for (const slug of readdirSync(dir)) {
+  const files = { en: `${dir}${slug}/index.en.md`, hu: `${dir}${slug}/index.hu.md` };
+  let posts;
+  try { posts = { en: split(readFileSync(files.en, 'utf8')), hu: split(readFileSync(files.hu, 'utf8')) }; } catch { continue; }
+  for (const [from, to] of [['hu', 'en'], ['en', 'hu']]) {
+    if (posts[from].body && !posts[to].body) {
+      const out = await translate(posts[from].body, from, to);
+      writeFileSync(files[to], `---\n${posts[to].head}\n---\n\n${out}\n`);
+      console.log(`${slug}: ${from} → ${to}`);
+      done++;
+    }
+  }
+}
+console.log(`${done} translated`);
