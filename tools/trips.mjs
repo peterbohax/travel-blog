@@ -5,11 +5,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const SRC = process.env.TRAVEL_JSON || `${process.env.HOME}/Documents/Projects/Personal/travel-app/data/travel-app.json`;
 const d = JSON.parse(readFileSync(SRC, 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
+const START = '2026-01-01'; // the blog covers this year's travels only
 
 // Night by night: a short trip overrides the long base it overlaps with, so returning to a base shows as a new arrival.
 const nights = new Map();
-for (const s of d.stays.filter((s) => s.from <= today)) {
-  for (let t = new Date(s.from); t < new Date(s.to) && t.toISOString().slice(0, 10) < today; t.setUTCDate(t.getUTCDate() + 1)) {
+for (const s of d.stays.filter((s) => s.from <= today && s.to > START)) {
+  for (let t = new Date(s.from < START ? START : s.from); t < new Date(s.to) && t.toISOString().slice(0, 10) < today; t.setUTCDate(t.getUTCDate() + 1)) {
     const k = t.toISOString().slice(0, 10);
     if (!nights.has(k) || nights.get(k).nights > s.nights) nights.set(k, s);
   }
