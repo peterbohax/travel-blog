@@ -12,6 +12,7 @@ export const ui = {
     back: 'All stories',
     draft: 'draft',
     other: 'Magyarul',
+    footer: 'Written somewhere between two flights.',
   },
   hu: {
     siteTitle: 'Péter úton',
@@ -23,6 +24,7 @@ export const ui = {
     back: 'Összes történet',
     draft: 'piszkozat',
     other: 'English',
+    footer: 'Valahol két járat között írva.',
   },
 } as const;
 
