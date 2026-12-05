@@ -8,6 +8,5 @@ media:
   - /media/2026-11-08-img-20261108-150636.jpg
   - /media/2026-11-08-img-20261108-150705.jpg
   - /media/2026-11-08-img-20261108-150732.jpg
-draft: true
+draft: false
 ---
-
