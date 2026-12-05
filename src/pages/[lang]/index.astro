@@ -15,15 +15,16 @@ const date = new Intl.DateTimeFormat(lang === 'hu' ? 'hu-HU' : 'en-GB', { year: 
 
 // Every arrival is an entry; a post sits under the arrival in its first place.
 const all = await Promise.all((await posts(lang)).map(async (p) => ({ p, slug: slugOf(p.id), Content: (await render(p)).Content })));
-const timeline = [...stops, ...dayTrips].sort((a, b) => b.from.localeCompare(a.from));
+// Newest first; on the same day, whatever was added later goes on top.
+const newestFirst = (list) => list.map((x, i) => [x, i]).sort(([a, i], [b, j]) => b.from.localeCompare(a.from) || j - i).map(([x]) => x);
+const timeline = newestFirst([...stops, ...dayTrips]);
 // A post sits under the visit to its place that covers the post's date; a post about something that happened
 // outside a visit (e.g. a cancelled trip) gets its own entry on its own date.
 const dayOf = (p) => p.data.date.toISOString().slice(0, 10);
 const end = (s) => { const d = new Date(s.from); d.setUTCDate(d.getUTCDate() + (s.nights || 1)); return d.toISOString().slice(0, 10); };
 const visitOf = (p) => timeline.find((s) => s.city === p.data.place && s.from <= dayOf(p) && (s.now || dayOf(p) < end(s)));
-const loose = all.filter(({ p }) => !visitOf(p)).map((x) => ({ from: dayOf(x.p), city: x.p.data.place, cc: countryOf(x.p.data.place), loose: true, posts: [x] }));
-const entries = [...timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => visitOf(p) === s) })), ...loose]
-  .sort((a, b) => b.from.localeCompare(a.from));
+const loose = all.filter(({ p }) => !visitOf(p)).map((x) => ({ from: dayOf(x.p), city: x.p.data.place, cc: countryOf(x.p.data.place) || timeline.find((s) => s.from <= dayOf(x.p) && (s.now || dayOf(x.p) < end(s)))?.cc || '', loose: true, posts: [x] }));
+const entries = newestFirst([...[...timeline].reverse().map((s) => ({ ...s, posts: all.filter(({ p }) => visitOf(p) === s) })), ...loose]);
 ---
 <Base lang={lang} altPath={`/${otherLang(lang)}/`}>
   {entries.map((e) => (

@@ -31,4 +31,4 @@ export const ui = {
 } as const;
 
 export const otherLang = (lang: Lang): Lang => (lang === 'en' ? 'hu' : 'en');
-export const countryName = (cc: string, lang: Lang) => new Intl.DisplayNames([lang], { type: 'region' }).of(cc) ?? cc;
+export const countryName = (cc: string, lang: Lang) => (cc ? new Intl.DisplayNames([lang], { type: 'region' }).of(cc) ?? cc : '');

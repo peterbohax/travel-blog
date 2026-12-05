@@ -21,7 +21,7 @@ const hero = post.data.cover;
 <Base lang={lang} title={post.data.place} description={post.data.place} altPath={`/${otherLang(lang)}/posts/${slug}/`}>
   <article>
     <header class="wrap narrow head">
-      <p class="muted">{countryName(countryOf(post.data.place), lang)} · {post.data.place}</p>
+      <p class="muted">{[countryName(countryOf(post.data.place), lang), post.data.place].filter(Boolean).join(' · ')}</p>
       <h1>{post.data.place}</h1>
     </header>
     {hero && <Image class="hero" src={hero} alt="" width={1600} quality={78} loading="eager" />}
