@@ -6,7 +6,7 @@ import stops from '../../data/trips.json';
 import dayTrips from '../../data/daytrips.json';
 import { ui, langs, otherLang, countryName, type Lang } from '../../i18n/ui';
 import Media from '../../components/Media.astro';
-import { posts, slugOf } from '../../lib';
+import { posts, slugOf, countryOf } from '../../lib';
 
 export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
 const lang = Astro.params.lang as Lang;
@@ -21,7 +21,7 @@ const timeline = [...stops, ...dayTrips].sort((a, b) => b.from.localeCompare(a.f
 const dayOf = (p) => p.data.date.toISOString().slice(0, 10);
 const end = (s) => { const d = new Date(s.from); d.setUTCDate(d.getUTCDate() + (s.nights || 1)); return d.toISOString().slice(0, 10); };
 const visitOf = (p) => timeline.find((s) => s.city === p.data.place && s.from <= dayOf(p) && (s.now || dayOf(p) < end(s)));
-const loose = all.filter(({ p }) => !visitOf(p)).map((x) => ({ from: dayOf(x.p), loose: true, posts: [x] }));
+const loose = all.filter(({ p }) => !visitOf(p)).map((x) => ({ from: dayOf(x.p), city: x.p.data.place, cc: countryOf(x.p.data.place), loose: true, posts: [x] }));
 const entries = [...timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => visitOf(p) === s) })), ...loose]
   .sort((a, b) => b.from.localeCompare(a.from));
 ---
@@ -30,7 +30,7 @@ const entries = [...timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => vi
     <article class="entry">
       <header class="wrap narrow">
         <p class="muted meta">{date.format(new Date(e.from))}{e.now ? ` · ${t.now}` : ''}</p>
-        {!e.loose && <h2>{e.city} <span class="muted country">{countryName(e.cc, lang)}</span></h2>}
+        {!(e.loose && e.city === (e.posts[0]?.p.data.place) && timeline.some((s) => s.city === e.city)) && <h2>{e.city} {e.cc && <span class="muted country">{countryName(e.cc, lang)}</span>}</h2>}
       </header>
       {e.posts.map(({ p, slug, Content }) => {
         return (
