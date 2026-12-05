@@ -1,0 +1,41 @@
+---
+import trips from '../data/trips.json';
+import { ui, countryName, type Lang } from '../i18n/ui';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const points = trips.flatMap((c) => c.cities.filter((x) => x.coords).map((x) => ({ name: x.name, coords: x.coords })));
+---
+<div id="map" data-points={JSON.stringify(points)}></div>
+<ol class="route">
+  {trips.map((c) => (
+    <li>
+      <strong>{countryName(c.cc, lang)}</strong>
+      <span class="muted"> · {t.days(c.days)}</span>
+      <div class="muted small">{c.cities.map((x) => x.name).join(' · ')}</div>
+    </li>
+  ))}
+</ol>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script is:inline>
+  (() => {
+    const el = document.getElementById('map');
+    const pts = JSON.parse(el.dataset.points);
+    const map = L.map(el, { scrollWheelZoom: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 18,
+    }).addTo(map);
+    const line = pts.map((p) => p.coords);
+    L.polyline(line, { color: '#b4532a', weight: 2, opacity: 0.7, dashArray: '4 6' }).addTo(map);
+    pts.forEach((p) => L.circleMarker(p.coords, { radius: 5, color: '#b4532a', fillOpacity: 0.9 }).bindTooltip(p.name).addTo(map));
+    map.fitBounds(line, { padding: [24, 24] });
+  })();
+</script>
+
+<style>
+  #map { height: 420px; border-radius: 8px; border: 1px solid var(--line); }
+  .route { columns: 2 260px; padding-left: 1.2em; margin-top: 24px; }
+  .route li { break-inside: avoid; margin-bottom: 12px; }
+  .small { font-size: 0.88rem; }
+</style>

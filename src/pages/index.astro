@@ -1,0 +1,13 @@
+---
+// Sends visitors to their language; no-JS fallback is English.
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content="1; url=/en/" />
+    <script is:inline>location.replace(navigator.language?.toLowerCase().startsWith('hu') ? '/hu/' : '/en/');</script>
+    <title>Péter on the road</title>
+  </head>
+  <body><a href="/en/">English</a> · <a href="/hu/">Magyar</a></body>
+</html>

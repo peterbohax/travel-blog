@@ -1,0 +1,20 @@
+{
+  "name": "travel-blog",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node tools/trips.mjs && astro build",
+    "preview": "astro preview",
+    "photos": "node tools/photos.mjs",
+    "translate": "node tools/translate.mjs",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name travel-blog-bohax --branch main"
+  },
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6"
+  },
+  "private": true
+}

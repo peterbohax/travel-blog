@@ -1,0 +1,270 @@
+[
+  {
+    "cc": "ES",
+    "days": 158,
+    "cities": [
+      {
+        "name": "Algarrobo",
+        "coords": [
+          36.756,
+          -4.04
+        ]
+      },
+      {
+        "name": "Cádiz",
+        "coords": [
+          36.527,
+          -6.288
+        ]
+      },
+      {
+        "name": "Motril",
+        "coords": [
+          36.745,
+          -3.518
+        ]
+      },
+      {
+        "name": "Castell de Ferro",
+        "coords": [
+          36.725,
+          -3.357
+        ]
+      },
+      {
+        "name": "Málaga",
+        "coords": [
+          36.721,
+          -4.421
+        ]
+      },
+      {
+        "name": "Granada",
+        "coords": [
+          37.177,
+          -3.599
+        ]
+      },
+      {
+        "name": "Torremolinos",
+        "coords": [
+          36.622,
+          -4.5
+        ]
+      }
+    ]
+  },
+  {
+    "cc": "HU",
+    "days": 2,
+    "cities": [
+      {
+        "name": "Budapest",
+        "coords": [
+          47.498,
+          19.04
+        ]
+      }
+    ]
+  },
+  {
+    "cc": "ES",
+    "days": 90,
+    "cities": [
+      {
+        "name": "Castell de Ferro",
+        "coords": [
+          36.725,
+          -3.357
+        ]
+      },
+      {
+        "name": "Bilbao",
+        "coords": [
+          43.263,
+          -2.935
+        ]
+      },
+      {
+        "name": "Madrid",
+        "coords": [
+          40.417,
+          -3.704
+        ]
+      },
+      {
+        "name": "Málaga",
+        "coords": [
+          36.721,
+          -4.421
+        ]
+      },
+      {
+        "name": "Marbella",
+        "coords": [
+          36.51,
+          -4.886
+        ]
+      }
+    ]
+  },
+  {
+    "cc": "FR",
+    "days": 4,
+    "cities": [
+      {
+        "name": "Saint-Étienne",
+        "coords": [
+          45.44,
+          4.387
+        ]
+      },
+      {
+        "name": "Bois-d'Arcy",
+        "coords": [
+          48.8,
+          2.02
+        ]
+      }
+    ]
+  },
+  {
+    "cc": "NL",
+    "days": 2,
+    "cities": [
+      {
+        "name": "Rotterdam",
+        "coords": [
+          51.924,
+          4.477
+        ]
+      },
+      {
+        "name": "Eindhoven",
+        "coords": [
+          51.441,
+          5.478
+        ]
+      }
+    ]
+  },
+  {
+    "cc": "IT",
+    "days": 7,
+    "cities": [
+      {
+        "name": "Ischia",
+        "coords": [
+          40.73,
+          13.9
+        ]
+      },
+      {
+        "name": "Amalfi",
+        "coords": [
+          40.634,
+          14.602
+        ]
+      },
+      {
+        "name": "Pompeii",
+        "coords": [
+          40.749,
+          14.484
+        ]
+      },
+      {
+        "name": "Naples",
+        "coords": [
+          40.852,
+          14.268
+        ]
+      }
+    ]
+  },
+  {
+    "cc": "HU",
+    "days": 3,
+    "cities": [
+      {
+        "name": "Budapest",
+        "coords": [
+          47.498,
+          19.04
+        ]
+      }
+    ]
+  },
+  {
+    "cc": "ES",
+    "days": 28,
+    "cities": [
+      {
+        "name": "Benicarló",
+        "coords": [
+          40.417,
+          0.427
+        ]
+      }
+    ]
+  },
+  {
+    "cc": "VN",
+    "days": 30,
+    "cities": [
+      {
+        "name": "Hanoi",
+        "coords": [
+          21.028,
+          105.854
+        ]
+      }
+    ]
+  },
+  {
+    "cc": "TW",
+    "days": 2,
+    "cities": [
+      {
+        "name": "Taipei",
+        "coords": [
+          25.033,
+          121.565
+        ]
+      }
+    ]
+  },
+  {
+    "cc": "LA",
+    "days": 4,
+    "cities": [
+      {
+        "name": "Luang Prabang",
+        "coords": [
+          19.885,
+          102.135
+        ]
+      }
+    ]
+  },
+  {
+    "cc": "TH",
+    "days": 19,
+    "cities": [
+      {
+        "name": "Phuket",
+        "coords": [
+          7.884,
+          98.392
+        ]
+      },
+      {
+        "name": "Ao Nang",
+        "coords": [
+          8.031,
+          98.823
+        ]
+      }
+    ]
+  }
+]

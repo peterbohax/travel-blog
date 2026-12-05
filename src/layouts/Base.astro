@@ -1,0 +1,50 @@
+---
+import { ui, otherLang, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; title?: string; description?: string; altPath: string }
+const { lang, title, description, altPath } = Astro.props;
+const t = ui[lang];
+const fullTitle = title ? `${title} · ${t.siteTitle}` : t.siteTitle;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description ?? t.tagline} />
+    <link rel="alternate" hreflang={otherLang(lang)} href={altPath} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="wrap top">
+      <a class="brand" href={`/${lang}/`}>{t.siteTitle}</a>
+      <a class="lang" href={altPath} hreflang={otherLang(lang)}>{t.other}</a>
+    </header>
+    <main><slot /></main>
+    <footer class="wrap foot">© Péter</footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #faf8f4; --ink: #1f1d1a; --muted: #6f6a62; --line: #e4dfd6; --accent: #b4532a;
+    --serif: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161513; --ink: #ece8e1; --muted: #9c968c; --line: #2c2a26; --accent: #e08a5e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 var(--sans); }
+  a { color: inherit; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  .narrow { max-width: 680px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; padding-block: 22px; }
+  .brand { font-family: var(--serif); font-size: 1.25rem; text-decoration: none; }
+  .lang { color: var(--muted); font-size: 0.9rem; }
+  .foot { color: var(--muted); font-size: 0.85rem; padding-block: 48px; }
+  .muted { color: var(--muted); }
+  .badge { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); border: 1px solid; border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: middle; }
+</style>
