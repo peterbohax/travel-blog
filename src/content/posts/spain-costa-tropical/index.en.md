@@ -1,7 +1,7 @@
 ---
 title: "A winter on the Costa Tropical"
 summary: "Five months by the sea in southern Spain, working from a small village."
-date: 2026-12-05
+date: 2025-10-07
 country: ES
 places: ["Castell de Ferro", "Granada", "Málaga"]
 draft: true

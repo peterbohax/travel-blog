@@ -1,7 +1,7 @@
 ---
 title: "A month in Benicarló"
 summary: "September on the quiet Castellón coast."
-date: 2026-12-05
+date: 2026-09-01
 country: ES
 places: ["Benicarló"]
 draft: true

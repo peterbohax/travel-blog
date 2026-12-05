@@ -1,7 +1,7 @@
 ---
 title: "Egy hónap Benicarlóban"
 summary: "Szeptember a csendes castellóni parton."
-date: 2026-12-05
+date: 2026-09-01
 country: ES
 places: ["Benicarló"]
 draft: true

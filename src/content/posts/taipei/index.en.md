@@ -1,7 +1,7 @@
 ---
 title: "Taipei, take two"
 summary: "Typhoon Champi cancelled my flight, so Taipei happened ten days later."
-date: 2026-12-05
+date: 2026-10-23
 country: TW
 places: ["Taipei"]
 draft: false

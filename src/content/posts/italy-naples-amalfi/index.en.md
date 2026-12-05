@@ -1,7 +1,7 @@
 ---
 title: "Naples, Ischia and the Amalfi Coast"
 summary: "One summer week in Campania."
-date: 2026-12-05
+date: 2026-08-09
 country: IT
 places: ["Naples", "Ischia", "Amalfi", "Pompeii"]
 draft: true

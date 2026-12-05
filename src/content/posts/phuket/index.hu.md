@@ -1,7 +1,7 @@
 ---
 title: "Phuket és Ao Nang"
 summary: "Három hét Dél-Thaiföldön."
-date: 2026-12-05
+date: 2026-11-09
 country: TH
 places: ["Phuket", "Ao Nang"]
 draft: true

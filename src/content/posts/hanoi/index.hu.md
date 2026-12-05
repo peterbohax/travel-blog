@@ -1,7 +1,7 @@
 ---
 title: "Egy hónap Hanoiban"
 summary: "Első állomás Ázsiában: egy hónap élet és munka Hanoiban."
-date: 2026-12-05
+date: 2026-10-04
 country: VN
 places: ["Hanoi"]
 draft: true
