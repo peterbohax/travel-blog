@@ -3,7 +3,7 @@ export type Lang = (typeof langs)[number];
 
 export const ui = {
   en: {
-    siteTitle: 'Péter on the road',
+    siteTitle: 'Péter Bohács',
     tagline: 'Working remotely, slowly. A few notes and a lot of photos.',
     stories: 'Stories',
     noStories: 'The first stories are on their way.',
@@ -15,7 +15,7 @@ export const ui = {
     footer: 'Written somewhere between two flights.',
   },
   hu: {
-    siteTitle: 'Péter úton',
+    siteTitle: 'Bohács Péter',
     tagline: 'Távmunka, lassú utazás. Pár jegyzet és sok fotó.',
     stories: 'Történetek',
     noStories: 'Az első történetek hamarosan jönnek.',

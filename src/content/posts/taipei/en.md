@@ -6,7 +6,6 @@ country: TW
 places: ["Taipei"]
 draft: false
 cover: ./champi-over-taiwan.jpg
-coverCredit: { text: "Typhoon Champi over Taiwan on my flight day. NASA Worldview, NOAA-20 VIIRS", url: "https://worldview.earthdata.nasa.gov/" }
 ---
 
 Typhoon Champi sat on Taiwan the day I was meant to fly in from Hanoi. Taiwan cancelled 977 flights, mine among them.
