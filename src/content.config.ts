@@ -14,6 +14,14 @@ const posts = defineCollection({
       places: z.array(z.string()).default([]),
       cover: image().optional(),
       draft: z.boolean().default(false),
+      storm: z
+        .object({
+          track: z.string(),
+          flight: z.object({ from: z.tuple([z.number(), z.number()]), to: z.tuple([z.number(), z.number()]), label: z.string() }),
+          highlight: z.string(),
+          highlightLabel: z.string(),
+        })
+        .optional(),
     }),
 });
 

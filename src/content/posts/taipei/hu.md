@@ -4,17 +4,16 @@ summary: "A Champi tájfun miatt törölték a járatomat, így Tajpej tíz napp
 order: 5
 country: TW
 places: ["Taipei"]
-cover: ./champi-satellite.jpg
 draft: false
+storm:
+  track: champi-track.json
+  flight: { from: [21.221, 105.807], to: [25.077, 121.233], label: "A Hanoi → Tajpej járatom, törölve" }
+  highlight: "2026102300"
+  highlightLabel: "Viharos szél az indulásom napján"
 ---
 
-Egy hétvégét terveztem Tajpejben, Hanoiból. Aztán pont az indulás napján elérte Tajvant a Champi tájfun. Majdnem ezer járatot töröltek, köztük az enyémet is.
+Egy hétvégét terveztem Tajpejben, Hanoiból. Aztán pont az indulás napján ért Tajvanhoz a Champi tájfun. Aznap reggel 977 járatot töröltek Tajvanon, köztük az enyémet is.
 
-Pár nappal korábban a Champi még 5-ös kategóriás szupertájfun volt a Fülöp-szigeteki-tenger felett. Mire Tajvanhoz ért, gyengült, de egy napra így is leállította a szigetet.
-
-![A Champi tájfun útvonala Guam közeléből Tajvan mellett Japánig](./champi-track.png)
-*A Champi útja: Guam közeléből a Fülöp-szigeteki-tengeren át, Tajvant súrolva, tovább Japánig.*
+A térképen látszik, miért. Az indulásom reggelén a Champi közvetlenül Tajvantól keletre volt, és a viharos szél az egész szigetet lefedte, a taoyuani reptér felé vezető utat is.
 
 Így Tajpej tíz nappal később jött össze, két éjszakára.
-
-<small class="credit">Képek: a Himawari-9 (JMA) műholdképe a csúcsintenzitás idején; útvonaltérkép: OreoStar-fait, Wikimedia Commons. Mindkettő közkincs.</small>

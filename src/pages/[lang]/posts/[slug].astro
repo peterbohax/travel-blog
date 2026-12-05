@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
+import StormMap from '../../../components/StormMap.astro';
 import { ui, langs, otherLang, countryName, type Lang } from '../../../i18n/ui';
 import { posts, slugOf, photosOf } from '../../../lib';
 
@@ -16,6 +17,9 @@ const slug = Astro.params.slug;
 const t = ui[lang];
 const { Content } = await render(post);
 const photos = photosOf(slug);
+const tracks = import.meta.glob<{ default: any[] }>('/src/content/posts/*/*.json', { eager: true });
+const storm = post.data.storm;
+const stormTrack = storm && tracks[`/src/content/posts/${slug}/${storm.track}`]?.default;
 const hero = post.data.cover ?? photos[0];
 const gallery = post.data.cover ? photos : photos.slice(1);
 ---
@@ -26,7 +30,8 @@ const gallery = post.data.cover ? photos : photos.slice(1);
       <h1>{post.data.title}{post.data.draft && <span class="badge">{t.draft}</span>}</h1>
       <p class="lead">{post.data.summary}</p>
     </header>
-    {hero && <Image class="hero" src={hero} alt="" width={1600} quality={78} loading="eager" />}
+    {stormTrack && <StormMap track={stormTrack} flight={storm.flight} highlight={storm.highlight} highlightLabel={storm.highlightLabel} lang={lang} />}
+    {!stormTrack && hero && <Image class="hero" src={hero} alt="" width={1600} quality={78} loading="eager" />}
     <div class="wrap narrow body"><Content /></div>
     {gallery.length > 0 && (
       <div class="wrap gallery">
