@@ -2,6 +2,8 @@ backend:
   name: github
   repo: peterbohax/travel-blog
   branch: main
+  base_url: https://blog.peterbohacs.com
+  auth_endpoint: oauth/auth
   commit_messages:
     create: "New post: {{slug}}"
     update: "Edit post: {{slug}}"
