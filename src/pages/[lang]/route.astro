@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import RouteMap from '../../components/RouteMap.astro';
+import { ui, langs, otherLang, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+---
+<Base lang={lang} title={ui[lang].routeLink} altPath={`/${otherLang(lang)}/route/`}>
+  <section class="wrap" style="padding-top: 16px"><RouteMap lang={lang} /></section>
+</Base>

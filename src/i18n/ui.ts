@@ -12,6 +12,7 @@ export const ui = {
     back: 'All stories',
     draft: 'draft',
     other: 'Magyarul',
+    routeLink: 'Route',
     footer: 'Written somewhere between two flights.',
   },
   hu: {
@@ -24,6 +25,7 @@ export const ui = {
     back: 'Összes történet',
     draft: 'piszkozat',
     other: 'English',
+    routeLink: 'Útvonal',
     footer: 'Valahol két járat között írva.',
   },
 } as const;

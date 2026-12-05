@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import RouteMap from '../../components/RouteMap.astro';
 import { ui, langs, otherLang, countryName, type Lang } from '../../i18n/ui';
 import { posts, slugOf, photosOf } from '../../lib';
 
@@ -34,9 +33,6 @@ const list = await posts(lang);
     </div>
   </section>
 
-  <section class="wrap">
-    <RouteMap lang={lang} />
-  </section>
 </Base>
 
 <style>
