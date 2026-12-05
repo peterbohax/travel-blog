@@ -21,7 +21,6 @@ const fullTitle = title ? `${title} · ${t.siteTitle}` : t.siteTitle;
       <nav><a class="lang" href={`/${lang}/route/`}>{t.routeLink}</a> <a class="lang" href={altPath} hreflang={otherLang(lang)}>{t.other}</a></nav>
     </header>
     <main><slot /></main>
-    <footer class="wrap foot">Péter Bohács · {t.footer}</footer>
   </body>
 </html>
 

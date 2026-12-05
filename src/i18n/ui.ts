@@ -13,7 +13,6 @@ export const ui = {
     draft: 'draft',
     other: 'Magyarul',
     routeLink: 'Route',
-    footer: 'Written somewhere between two flights.',
   },
   hu: {
     siteTitle: 'Bohács Péter',
@@ -26,7 +25,6 @@ export const ui = {
     draft: 'piszkozat',
     other: 'English',
     routeLink: 'Útvonal',
-    footer: 'Valahol két járat között írva.',
   },
 } as const;
 
