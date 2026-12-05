@@ -1,4 +1,5 @@
-// Copies new phone photos/videos from the NAS backup into public/media (the editor's Assets).
+// Copies new phone photos/videos from the NAS backup straight into the GitHub repo's public/media (the editor's Assets).
+// Nothing is kept on the Mac: files pass through a temp folder that is deleted at the end.
 //   npm run nas-sync
 // Reads the NAS through the DSM web session in Claude's dedicated Chrome tab (~/.claude/claude-chrome-tab-id),
 // so no NAS password is stored anywhere. Photos → 2400px JPEG, videos → 1080p MP4; all metadata (GPS too) stripped.
@@ -11,7 +12,9 @@ import sharp from 'sharp';
 const NAS = 'https://peterbohax920.quickconnect.to/';
 const ROOT = '/home/Photos/MobileBackup/Xiaomi15/DCIM/Camera';
 const SINCE = '2026-10-02'; // the trip's start
-const OUT = new URL('../public/media/', import.meta.url).pathname;
+const REPO = 'peterbohax/travel-blog';
+const GH = execFileSync('gh', ['auth', 'token'], { encoding: 'utf8' }).trim();
+const gh = (path, init = {}) => fetch(`https://api.github.com/repos/${REPO}/${path}`, { ...init, headers: { Authorization: `Bearer ${GH}`, Accept: 'application/vnd.github+json', ...(init.headers || {}) } });
 const CHUNK = 400_000; // base64 chars per transfer call
 
 const [W, T] = readFileSync(join(homedir(), '.claude/claude-chrome-tab-id'), 'utf8').trim().split(/\s+/);
@@ -53,7 +56,8 @@ const listing = await until('window.__sync');
 if (listing.startsWith('ERR')) throw new Error(listing);
 
 const MEDIA = /\.(jpe?g|heic|heif|png|mp4|mov)$/i;
-const have = new Set(existsSync(OUT) ? readdirSync(OUT).map((f) => parse(f).name) : []);
+const existing = await gh('contents/public/media?ref=main');
+const have = new Set(existing.ok ? (await existing.json()).map((f) => parse(f.name).name) : []);
 const outName = (f) => {
   const m = /(\d{4})(\d{2})(\d{2})_(\d{6})/.exec(f.name);
   const day = m ? `${m[1]}-${m[2]}-${m[3]}` : new Date(f.mtime * 1000).toISOString().slice(0, 10);
@@ -61,6 +65,8 @@ const outName = (f) => {
 };
 const todo = JSON.parse(listing).filter((f) => MEDIA.test(f.name)).map((f) => ({ ...f, ...outName(f) })).filter((f) => f.day >= SINCE && !have.has(f.base));
 console.log(`${todo.length} new files on the NAS`);
+const OUT = join(tmp, 'out');
+const uploaded = [];
 mkdirSync(OUT, { recursive: true });
 
 for (const f of todo) {
@@ -88,7 +94,23 @@ for (const f of todo) {
     }
     await sharp(input).rotate().resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toFile(join(OUT, `${f.base}.jpg`));
   }
-  console.log(`  ${f.base}`);
+  const file = readdirSync(OUT).find((x) => parse(x).name === f.base);
+  // Upload as a blob now (so nothing piles up locally); one commit for the whole batch at the end = one site rebuild.
+  const blob = await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: readFileSync(join(OUT, file)).toString('base64'), encoding: 'base64' }) });
+  if (!blob.ok) throw new Error(`GitHub upload failed for ${file}: ${blob.status}`);
+  uploaded.push({ path: `public/media/${file}`, mode: '100644', type: 'blob', sha: (await blob.json()).sha });
+  rmSync(join(OUT, file));
+  rmSync(raw);
+  console.log(`  ${file}`);
+}
+if (uploaded.length) {
+  const head = await (await gh('git/ref/heads/main')).json();
+  const base = await (await gh(`git/commits/${head.object.sha}`)).json();
+  const tree = await (await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree: uploaded }) })).json();
+  const commit = await (await gh('git/commits', { method: 'POST', body: JSON.stringify({ message: `Add ${uploaded.length} photos/videos from the NAS`, tree: tree.sha, parents: [head.object.sha] }) })).json();
+  const upd = await gh('git/refs/heads/main', { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+  if (!upd.ok) throw new Error(`commit failed: ${upd.status}`);
+  console.log(`committed ${uploaded.length} files`);
 }
 rmSync(tmp, { recursive: true });
 execFileSync('osascript', ['-e', `tell application "Google Chrome" to set URL of ${tab} to "about:blank"`]);
