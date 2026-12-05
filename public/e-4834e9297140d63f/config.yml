@@ -11,6 +11,9 @@ backend:
 
 media_folder: public/media
 public_folder: /media
+# Only the NAS photos: no stock-photo sites (Pexels, Pixabay, Unsplash, Picsum).
+media_libraries:
+  stock_assets: false
 
 i18n:
   structure: multiple_files
