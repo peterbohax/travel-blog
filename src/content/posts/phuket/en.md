@@ -1,7 +1,7 @@
 ---
 title: "Phuket and Ao Nang"
 summary: "Three weeks in southern Thailand."
-order: 7
+date: 2026-12-05
 country: TH
 places: ["Phuket", "Ao Nang"]
 draft: true

@@ -5,8 +5,8 @@ export const ui = {
   en: {
     siteTitle: 'Péter Bohács',
     tagline: 'Working remotely, slowly. A few notes and a lot of photos.',
-    stories: 'Stories',
-    noStories: 'The first stories are on their way.',
+    home: 'Blog',
+    noStories: 'No posts yet.',
     nights: (n: number) => `${n} ${n === 1 ? 'night' : 'nights'}`,
     now: 'now',
     back: 'All stories',
@@ -17,8 +17,8 @@ export const ui = {
   hu: {
     siteTitle: 'Bohács Péter',
     tagline: 'Távmunka, lassú utazás. Pár jegyzet és sok fotó.',
-    stories: 'Történetek',
-    noStories: 'Az első történetek hamarosan jönnek.',
+    home: 'Blog',
+    noStories: 'Még nincs bejegyzés.',
     nights: (n: number) => `${n} éj`,
     now: 'most',
     back: 'Összes történet',

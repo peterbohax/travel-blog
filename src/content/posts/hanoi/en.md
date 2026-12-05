@@ -1,7 +1,7 @@
 ---
 title: "A month in Hanoi"
 summary: "First stop in Asia: a month living and working in Hanoi."
-order: 4
+date: 2026-12-05
 country: VN
 places: ["Hanoi"]
 draft: true

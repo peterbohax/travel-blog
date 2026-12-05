@@ -17,7 +17,7 @@ const fullTitle = title ? `${title} · ${t.siteTitle}` : t.siteTitle;
   </head>
   <body>
     <header class="wrap top">
-      <nav><a class="lang" href={`/${lang}/`}>{t.stories}</a> <a class="lang" href={`/${lang}/route/`}>{t.routeLink}</a> <a class="lang" href={altPath} hreflang={otherLang(lang)}>{t.other}</a></nav>
+      <nav><a class="lang" href={`/${lang}/`}>{t.home}</a> <a class="lang" href={`/${lang}/route/`}>{t.routeLink}</a> <a class="lang" href={altPath} hreflang={otherLang(lang)}>{t.other}</a></nav>
     </header>
     <main><slot /></main>
   </body>

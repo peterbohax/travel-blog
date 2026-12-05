@@ -6,7 +6,7 @@ export const slugOf = (id: string) => id.split('/')[0];
 // Drafts show while writing (npm run dev) and never in the published site.
 export async function posts(lang: Lang) {
   const all = await getCollection('posts', (p) => p.id.endsWith(`/${lang}`) && (import.meta.env.DEV || !p.data.draft));
-  return all.sort((a, b) => b.data.order - a.data.order);
+  return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
 const photoFiles = import.meta.glob<{ default: ImageMetadata }>('/src/content/posts/*/photos/*.{jpg,jpeg,png,webp}', { eager: true });

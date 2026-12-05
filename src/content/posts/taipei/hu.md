@@ -1,7 +1,7 @@
 ---
 title: "Tajpej, másodszorra"
 summary: "A Champi tájfun miatt törölték a járatomat, így Tajpej tíz nappal később jött össze."
-order: 5
+date: 2026-12-05
 country: TW
 places: ["Taipei"]
 draft: false

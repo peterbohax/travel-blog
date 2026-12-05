@@ -1,7 +1,7 @@
 ---
 title: "Nápoly, Ischia és az Amalfi-part"
 summary: "Egy nyári hét Campaniában."
-order: 2
+date: 2026-12-05
 country: IT
 places: ["Naples", "Ischia", "Amalfi", "Pompeii"]
 draft: true

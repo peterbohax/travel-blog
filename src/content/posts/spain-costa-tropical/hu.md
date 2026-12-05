@@ -1,7 +1,7 @@
 ---
 title: "Egy tél a Costa Tropicalon"
 summary: "Öt hónap a tengerparton Dél-Spanyolországban, egy kis faluból dolgozva."
-order: 1
+date: 2026-12-05
 country: ES
 places: ["Castell de Ferro", "Granada", "Málaga"]
 draft: true
