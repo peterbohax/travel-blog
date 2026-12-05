@@ -1,8 +1,7 @@
 ---
 title: "Tajpej, másodszorra"
-date: 2026-10-23
+date: 2026-11-03
 place: "Taipei"
-draft: false
 cover: ../../../assets/taipei/champi-over-taiwan-hu.jpg
 ---
 

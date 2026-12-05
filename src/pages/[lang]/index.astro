@@ -16,7 +16,13 @@ const date = new Intl.DateTimeFormat(lang === 'hu' ? 'hu-HU' : 'en-GB', { year: 
 // Every arrival is an entry; a post sits under the arrival in its first place.
 const all = await Promise.all((await posts(lang)).map(async (p) => ({ p, slug: slugOf(p.id), Content: (await render(p)).Content })));
 const timeline = [...stops, ...dayTrips].sort((a, b) => b.from.localeCompare(a.from));
-const entries = timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => p.data.place === s.city) }));
+// A post goes under one arrival: the latest visit to its place that started on or before the post's date.
+const home = (p) => {
+  const visits = timeline.filter((s) => s.city === p.data.place);
+  const day = p.data.date.toISOString().slice(0, 10);
+  return visits.find((s) => s.from <= day) ?? visits.at(-1);
+};
+const entries = timeline.map((s) => ({ ...s, posts: all.filter(({ p }) => home(p) === s) }));
 ---
 <Base lang={lang} altPath={`/${otherLang(lang)}/`}>
   {entries.map((e) => (
