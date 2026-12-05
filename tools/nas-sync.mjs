@@ -102,8 +102,11 @@ for (const f of todo) {
   rmSync(join(OUT, file));
   rmSync(raw);
   console.log(`  ${file}`);
+  if (uploaded.length >= 15) await commitBatch();
 }
-if (uploaded.length) {
+// Commit what's uploaded so far (one commit = one site update); called every 15 files so a stop loses little.
+async function commitBatch() {
+  if (!uploaded.length) return;
   const head = await (await gh('git/ref/heads/main')).json();
   const base = await (await gh(`git/commits/${head.object.sha}`)).json();
   const tree = await (await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree: uploaded }) })).json();
@@ -111,6 +114,8 @@ if (uploaded.length) {
   const upd = await gh('git/refs/heads/main', { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
   if (!upd.ok) throw new Error(`commit failed: ${upd.status}`);
   console.log(`committed ${uploaded.length} files`);
+  uploaded.length = 0;
 }
+await commitBatch();
 rmSync(tmp, { recursive: true });
 execFileSync('osascript', ['-e', `tell application "Google Chrome" to set URL of ${tab} to "about:blank"`]);
