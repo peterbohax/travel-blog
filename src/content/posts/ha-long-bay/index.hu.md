@@ -17,4 +17,5 @@ title: Ha Long-öböl
 ---
 
 Hajni teljesen véletlenül pont ugyanakkor indult Ázsiának mint én, illetve mivel Peking és Delhi volt az ő célpontja, így Hanoi pont útbaesett a két város között. 
-Beszélgettünk mik lennének a legjobb opciók felfedezni, mivel csak pár napot töltött Vietnámban, így esett a választás egy egész napos Ha Long Bay felfedezésbe. Volt jópár opció olcsóbban, de mivel minden eleve annyira olcsó volt, ezért úgy voltunk hogy egy picit fancy-bb
+Beszélgettünk mik lennének a legjobb opciók felfedezni, mivel csak pár napot töltött Vietnámban, így esett a választás egy egész napos Ha Long Bay felfedezésbe. Volt jópár olcsóbb ajánlat, de mivel minden eleve annyira olcsó volt, ezért úgy voltunk hogy egy picit fancy-bb opció teljesen belefér nekünk. 
+A menetrend úgy nézett ki hogy 3 óra volt a buszút a városból az öbölbe, és bár képeken láttuk a hajót, sokszor élőben azért más szokott lenni a vibe. Na itt nagyon nem ez volt. A hajó (ahogy a képeken is látni rendkívül modern, csilivili
