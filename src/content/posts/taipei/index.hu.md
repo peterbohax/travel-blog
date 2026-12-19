@@ -1,9 +1,7 @@
 ---
 date: 2026-10-23
 place: Taipei
-media:
-  - champi-over-taiwan-hu.jpg
-cover: ./champi-over-taiwan-hu.jpg
+cover: ../../../assets/taipei/champi-over-taiwan-hu.jpg
 draft: false
 title: Tajpej, másodszorra
 ---
