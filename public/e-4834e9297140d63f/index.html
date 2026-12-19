@@ -8,5 +8,14 @@
   </head>
   <body>
     <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <script>
+      // Tell the media picker which post is open (it opens on that post).
+      const tellPicker = () => {
+        const m = /#\/collections\/posts\/(?:entries\/([^/]+)\/index|(new))/.exec(location.hash);
+        if (m) try { localStorage.setItem('pick-post', m[1] || 'new'); } catch {}
+      };
+      addEventListener('hashchange', tellPicker);
+      tellPicker();
+    </script>
   </body>
 </html>

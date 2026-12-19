@@ -135,9 +135,7 @@ async function load() {
   posts.forEach((p, i) => { p.until = posts.slice(i + 1).find((q) => q.date > p.date)?.date || '9999'; });
   // No post is chosen until you choose one: nothing starts ticked.
   $('#post').innerHTML = '<option value="">Choose a post…</option>' + [...posts].reverse().map((p) => `<option value="${p.slug}">${p.date} · ${p.place}</option>`).join('');
-  const want = new URLSearchParams(location.search).get('post');
-  if (want && posts.some((p) => p.slug === want)) $('#post').value = want;
-  await openPost();
+  await followEditor(true);
 }
 
 async function refreshPosts() {
@@ -154,7 +152,22 @@ async function refreshPosts() {
   $('#post').innerHTML = '<option value="">Choose a post…</option>' + [...posts].reverse().map((p) => `<option value="${p.slug}">${p.date} · ${p.place}</option>`).join('');
   $('#post').value = sel;
 }
-addEventListener('focus', () => { if (token && posts.length) refreshPosts().catch(() => {}); });
+// Open on the post that is open in the editor; a new post is taken once it's saved there.
+let lastEditorPost = null;
+async function followEditor(first) {
+  let want = null;
+  try { want = localStorage.getItem('pick-post'); } catch {}
+  if (first) want = new URLSearchParams(location.search).get('post') || want;
+  if (!want || (!first && want === lastEditorPost)) return;
+  lastEditorPost = want;
+  if (want === 'new') { if (first) await openPost(); status('new post: tick what you want, then save the post in the editor and come back'); return; }
+  if (!posts.some((p) => p.slug === want)) await refreshPosts();
+  if (!posts.some((p) => p.slug === want) || (cur && cur.slug === want)) { if (first) await openPost(); return; }
+  if (cur && dirty) return;
+  $('#post').value = want;
+  await openPost();
+}
+addEventListener('focus', () => { if (token && posts.length) refreshPosts().then(() => followEditor(false)).catch(() => {}); });
 
 async function openPost() {
   // Picks made before choosing a post are kept and added to the chosen post.
