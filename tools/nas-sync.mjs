@@ -4,7 +4,7 @@
 // Reads the NAS through the DSM web session in Claude's dedicated Chrome tab (~/.claude/claude-chrome-tab-id),
 // so no NAS password is stored anywhere. Photos → 2400px JPEG, videos → 1080p MP4; all metadata (GPS too) stripped.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, parse } from 'node:path';
 import sharp from 'sharp';
@@ -16,6 +16,7 @@ const REPO = 'peterbohax/travel-blog';
 const GH = execFileSync('gh', ['auth', 'token'], { encoding: 'utf8' }).trim();
 const gh = (path, init = {}) => fetch(`https://api.github.com/repos/${REPO}/${path}`, { ...init, headers: { Authorization: `Bearer ${GH}`, Accept: 'application/vnd.github+json', ...(init.headers || {}) } });
 const CHUNK = 400_000; // base64 chars per transfer call
+const MAX_VIDEO = 23 * 1024 * 1024; // under the Pages 25 MiB per-file limit
 
 const [W, T] = readFileSync(join(homedir(), '.claude/claude-chrome-tab-id'), 'utf8').trim().split(/\s+/);
 const tmp = mkdtempSync(join(tmpdir(), 'nas-sync-'));
@@ -86,7 +87,15 @@ for (const f of todo) {
   writeFileSync(raw, Buffer.from(b64, 'base64'));
 
   if (/\.(mp4|mov)$/i.test(f.name)) {
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-map_metadata', '-1', '-vf', "scale='if(gt(iw,ih),min(1920,iw),-2)':'if(gt(iw,ih),-2,min(1920,ih))'", '-c:v', 'libx264', '-crf', '26', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', join(OUT, `${f.base}.mp4`)]);
+    // Cloudflare Pages serves files up to 25 MiB: long clips get a lower bitrate (and 720p if needed) so every video fits.
+    const out = join(OUT, `${f.base}.mp4`);
+    const enc = (long, rate) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-map_metadata', '-1', '-vf', `scale='if(gt(iw,ih),min(${long},iw),-2)':'if(gt(iw,ih),-2,min(${long},ih))'`, '-c:v', 'libx264', ...(rate ? ['-b:v', `${rate}k`, '-maxrate', `${rate}k`, '-bufsize', `${rate * 2}k`] : ['-crf', '26']), '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', out]);
+    enc(1920);
+    if (statSync(out).size > MAX_VIDEO) {
+      const secs = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', raw], { encoding: 'utf8' }));
+      const rate = Math.floor((MAX_VIDEO * 8) / 1000 / secs) - 110;
+      enc(rate < 2500 ? 1280 : 1920, rate);
+    }
   } else {
     let input = raw;
     if (/\.hei[cf]$/i.test(f.name)) {

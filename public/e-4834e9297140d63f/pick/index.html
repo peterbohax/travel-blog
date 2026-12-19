@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Media picker</title>
+<style>
+  :root { --bg: #111; --fg: #eee; --dim: #888; --line: #2a2a2a; --pick: #3fb950; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.4 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; background: #000d; backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  select, button { font: inherit; color: var(--fg); background: #222; border: 1px solid #444; border-radius: 6px; padding: 7px 10px; }
+  button { cursor: pointer; }
+  button.save { background: var(--pick); color: #000; border-color: var(--pick); font-weight: 600; }
+  button:disabled { opacity: .4; cursor: default; }
+  label { display: flex; gap: 6px; align-items: center; color: var(--dim); }
+  #status { color: var(--dim); margin-left: auto; }
+  main { padding: 0 16px 80px; }
+  h2 { font-size: 14px; font-weight: 600; color: var(--dim); margin: 22px 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .item { position: relative; aspect-ratio: 1; background: #000; border-radius: 6px; overflow: hidden; cursor: zoom-in; border: 3px solid transparent; }
+  .item img, .item video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .item.on { border-color: var(--pick); }
+  .item .tick { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; background: #0008; color: #fff; font-size: 18px; display: grid; place-items: center; cursor: pointer; }
+  .item.on .tick { background: var(--pick); border-color: var(--pick); color: #000; }
+  .item .vid { position: absolute; left: 6px; bottom: 6px; background: #000b; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+  #view { position: fixed; inset: 0; z-index: 20; background: #000; display: none; }
+  #view.open { display: block; }
+  #view .stage { position: absolute; inset: 0 0 64px; display: flex; align-items: center; justify-content: center; }
+  #view img, #view video { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #view .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; gap: 8px; align-items: center; justify-content: center; padding: 0 12px; background: #111; }
+  #view .bar .info { color: var(--dim); font-size: 13px; margin-right: auto; }
+  #view .bar button { min-width: 48px; }
+  #view .bar .toggle.on { background: var(--pick); color: #000; border-color: var(--pick); }
+  #login { max-width: 480px; margin: 60px auto; padding: 0 16px; }
+  #login input { width: 100%; font: inherit; padding: 8px; margin: 8px 0; background: #222; color: var(--fg); border: 1px solid #444; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <p>Log in to the <a href="../" style="color:#8cf">editor</a> once on this device, then reload this page.</p>
+</div>
+<header id="top" hidden>
+  <select id="post"></select>
+  <label><input type="checkbox" id="all"> all days</label>
+  <label><input type="checkbox" id="onlyPicked"> picked only</label>
+  <span id="status"></span>
+  <button class="save" id="save" disabled>Save</button>
+</header>
+<main id="list"></main>
+
+<div id="view">
+  <div class="stage" id="stage"></div>
+  <div class="bar">
+    <span class="info" id="info"></span>
+    <button id="prev" aria-label="Previous">‹</button>
+    <button class="toggle" id="toggle">Pick</button>
+    <button id="next" aria-label="Next">›</button>
+    <button id="close" aria-label="Close">✕</button>
+  </div>
+</div>
+
+<script>
+// Hand-picking photos/videos for a post. Every NAS file in public/media is listed by day;
+// click one to see it full-size (videos play in full), tick to pick, Save writes the post's media list
+// (both languages) in one commit. Uses the GitHub login of the editor on this same site.
+const REPO = 'peterbohax/travel-blog', BRANCH = 'main';
+const $ = (s) => document.querySelector(s);
+const isVideo = (p) => /\.(mp4|mov|webm)$/i.test(p);
+let token, posts = [], media = [], picked = [], cur = null, shown = [], vi = 0, dirty = false;
+
+try { token = JSON.parse(localStorage.getItem('sveltia-cms.user') || 'null')?.token; } catch {}
+const gh = async (path, init = {}) => {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', ...(init.headers || {}) } });
+  if (!r.ok) throw new Error(`GitHub ${r.status} on ${path}`);
+  return r;
+};
+const status = (t) => { $('#status').textContent = t; };
+const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+
+// Front matter helpers: only the media list is touched.
+const getMedia = (md) => {
+  const fm = md.split(/^---$/m)[1] || '';
+  const m = /^media:\s*\n((?:\s+-\s.*\n?)*)/m.exec(fm);
+  return m ? [...m[1].matchAll(/-\s*(\S+)/g)].map((x) => x[1].replace(/^["']|["']$/g, '')) : [];
+};
+const setMedia = (md, list) => {
+  const [, fm, ...rest] = md.split(/^---$/m);
+  let f = fm.replace(/^media:.*\n(?:\s+-\s.*\n?)*/m, '');
+  const block = list.length ? `media:\n${list.map((p) => `  - ${p}`).join('\n')}\n` : 'media: []\n';
+  f = f.replace(/\n?$/, '\n') + block;
+  return ['', f, ...rest].join('---');
+};
+const raw = async (path) => (await gh(`contents/${path}?ref=${BRANCH}`, { headers: { Accept: 'application/vnd.github.raw' } })).text();
+
+async function load() {
+  if (!token) { $('#login').hidden = false; return; }
+  $('#top').hidden = false;
+  status('loading…');
+  const tree = await (await gh(`git/trees/${BRANCH}?recursive=1`)).json();
+  media = tree.tree.filter((t) => t.path.startsWith('public/media/') && t.type === 'blob').map((t) => t.path.slice(6)).sort();
+  posts = [...new Set(tree.tree.filter((t) => /^src\/content\/posts\/[^/]+\/index\.en\.md$/.test(t.path)).map((t) => t.path.split('/')[3]))];
+  const meta = await Promise.all(posts.map(async (slug) => {
+    const md = await raw(`src/content/posts/${slug}/index.en.md`);
+    return { slug, date: (/^date:\s*(\S+)/m.exec(md) || [])[1] || '', place: (/^place:\s*(.+)$/m.exec(md) || [])[1] || slug };
+  }));
+  posts = meta.sort((a, b) => a.date.localeCompare(b.date));
+  posts.forEach((p, i) => { p.until = posts.slice(i + 1).find((q) => q.date > p.date)?.date || '9999'; });
+  $('#post').innerHTML = posts.map((p) => `<option value="${p.slug}">${p.date} · ${p.place}</option>`).join('');
+  const want = new URLSearchParams(location.search).get('post');
+  if (want && posts.some((p) => p.slug === want)) $('#post').value = want;
+  await openPost();
+}
+
+async function openPost() {
+  if (dirty && !confirm('Discard unsaved picks?')) { $('#post').value = cur.slug; return; }
+  cur = posts.find((p) => p.slug === $('#post').value);
+  history.replaceState(null, '', `?post=${cur.slug}`);
+  picked = getMedia(await raw(`src/content/posts/${cur.slug}/index.en.md`));
+  dirty = false;
+  render();
+}
+
+const day = (p) => p.slice(7, 17);
+function render() {
+  const all = $('#all').checked, only = $('#onlyPicked').checked;
+  shown = media.filter((p) => (all || (day(p) >= cur.date && day(p) < cur.until)) && (!only || picked.includes(p)));
+  const byDay = {};
+  shown.forEach((p) => (byDay[day(p)] ||= []).push(p));
+  $('#list').innerHTML = Object.keys(byDay).length ? Object.entries(byDay).map(([d, list]) => `<h2>${d} · ${list.length}</h2><div class="grid">${list.map((p) => `
+    <div class="item${picked.includes(p) ? ' on' : ''}" data-p="${p}">
+      ${isVideo(p) ? `<video src="${p}#t=0.5" preload="metadata" muted playsinline></video><span class="vid">▶ video</span>` : `<img src="${p}" loading="lazy" decoding="async" alt="">`}
+      <span class="tick">✓</span>
+    </div>`).join('')}</div>`).join('') : '<p style="color:var(--dim)">Nothing for these days yet. Tick “all days” to see everything.</p>';
+  updateStatus();
+}
+const updateStatus = () => { status(`${picked.length} picked · ${shown.length} shown`); $('#save').disabled = !dirty; };
+
+function toggle(p) {
+  picked = picked.includes(p) ? picked.filter((x) => x !== p) : [...picked, p].sort();
+  dirty = true;
+  document.querySelector(`.item[data-p="${CSS.escape(p)}"]`)?.classList.toggle('on', picked.includes(p));
+  if ($('#view').classList.contains('open')) $('#toggle').classList.toggle('on', picked.includes(p)), $('#toggle').textContent = picked.includes(p) ? 'Picked ✓' : 'Pick';
+  updateStatus();
+}
+
+// Full-size viewer: photo at full resolution, video with controls playing the whole clip.
+function show(n) {
+  vi = (n + shown.length) % shown.length;
+  const p = shown[vi];
+  $('#stage').innerHTML = isVideo(p) ? `<video src="${p}" controls autoplay playsinline></video>` : `<img src="${p}" alt="">`;
+  $('#info').textContent = `${vi + 1} / ${shown.length} · ${p.slice(7)}`;
+  $('#toggle').classList.toggle('on', picked.includes(p));
+  $('#toggle').textContent = picked.includes(p) ? 'Picked ✓' : 'Pick';
+  $('#view').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+const close = () => { $('#stage').innerHTML = ''; $('#view').classList.remove('open'); document.body.style.overflow = ''; };
+
+async function save() {
+  $('#save').disabled = true;
+  status('saving…');
+  try {
+    const files = [];
+    for (const lang of ['en', 'hu']) {
+      const path = `src/content/posts/${cur.slug}/index.${lang}.md`;
+      files.push({ path, mode: '100644', type: 'blob', content: setMedia(await raw(path), picked) });
+    }
+    const head = await (await gh(`git/ref/heads/${BRANCH}`)).json();
+    const base = await (await gh(`git/commits/${head.object.sha}`)).json();
+    const tree = await (await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree: files }) })).json();
+    const commit = await (await gh('git/commits', { method: 'POST', body: JSON.stringify({ message: `Pick media: ${cur.slug}`, tree: tree.sha, parents: [head.object.sha] }) })).json();
+    await gh(`git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+    dirty = false;
+    status(`saved ${picked.length} · live in ~2 min`);
+  } catch (e) {
+    status(`save failed: ${e.message}`);
+    $('#save').disabled = false;
+  }
+}
+
+$('#post').onchange = openPost;
+$('#all').onchange = render;
+$('#onlyPicked').onchange = render;
+$('#save').onclick = save;
+$('#list').onclick = (e) => {
+  const item = e.target.closest('.item');
+  if (!item) return;
+  if (e.target.closest('.tick')) return toggle(item.dataset.p);
+  show(shown.indexOf(item.dataset.p));
+};
+$('#prev').onclick = () => show(vi - 1);
+$('#next').onclick = () => show(vi + 1);
+$('#toggle').onclick = () => toggle(shown[vi]);
+$('#close').onclick = close;
+document.addEventListener('keydown', (e) => {
+  if (!$('#view').classList.contains('open')) return;
+  if (e.key === 'Escape') close();
+  else if (e.key === 'ArrowLeft') show(vi - 1);
+  else if (e.key === 'ArrowRight') show(vi + 1);
+  else if (e.key === ' ' && !isVideo(shown[vi])) { e.preventDefault(); toggle(shown[vi]); }
+  else if (e.key === 'Enter') toggle(shown[vi]);
+});
+let x0 = null;
+$('#stage').addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+$('#stage').addEventListener('touchend', (e) => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0;
+  if (Math.abs(dx) > 50) show(vi + (dx < 0 ? 1 : -1));
+  x0 = null;
+});
+addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+load().catch((e) => status(e.message));
+</script>
+</body>
+</html>
