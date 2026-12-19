@@ -140,12 +140,31 @@ async function load() {
   await openPost();
 }
 
+async function refreshPosts() {
+  const tree = await (await gh(`git/trees/${BRANCH}?recursive=1`)).json();
+  const slugs = [...new Set(tree.tree.filter((t) => /^src\/content\/posts\/[^/]+\/index\.en\.md$/.test(t.path)).map((t) => t.path.split('/')[3]))];
+  const fresh = slugs.filter((sl) => !posts.some((p) => p.slug === sl));
+  if (!fresh.length) return;
+  for (const slug of fresh) {
+    const md = await raw(`src/content/posts/${slug}/index.en.md`);
+    posts.push({ slug, date: (/^date:\s*(\S+)/m.exec(md) || [])[1] || '', place: (/^place:\s*(.+)$/m.exec(md) || [])[1] || slug });
+  }
+  posts.sort((a, b) => a.date.localeCompare(b.date));
+  const sel = $('#post').value;
+  $('#post').innerHTML = '<option value="">Choose a post…</option>' + [...posts].reverse().map((p) => `<option value="${p.slug}">${p.date} · ${p.place}</option>`).join('');
+  $('#post').value = sel;
+}
+addEventListener('focus', () => { if (token && posts.length) refreshPosts().catch(() => {}); });
+
 async function openPost() {
-  if (dirty && !confirm('Discard unsaved picks?')) { $('#post').value = cur ? cur.slug : ''; return; }
+  // Picks made before choosing a post are kept and added to the chosen post.
+  const pending = !cur && dirty ? picked : [];
+  if (cur && dirty && !confirm('Discard unsaved picks?')) { $('#post').value = cur.slug; return; }
   cur = posts.find((p) => p.slug === $('#post').value) || null;
   history.replaceState(null, '', cur ? `?post=${cur.slug}` : location.pathname);
-  picked = cur ? getMedia(await raw(`src/content/posts/${cur.slug}/index.en.md`)) : [];
-  dirty = false;
+  const saved = cur ? getMedia(await raw(`src/content/posts/${cur.slug}/index.en.md`)) : [];
+  picked = [...new Set([...saved, ...pending])].sort();
+  dirty = pending.some((p) => !saved.includes(p));
   render();
 }
 
@@ -161,10 +180,9 @@ function render() {
     </div>`).join('')}</div>` : '<p style="color:var(--dim)">Nothing picked yet.</p>';
   updateStatus();
 }
-const updateStatus = () => { status(cur ? `${picked.length} picked · ${shown.length} shown` : `${shown.length} photos and videos`); $('#save').disabled = !dirty || !cur; };
+const updateStatus = () => { status(`${picked.length} picked · ${shown.length} shown${cur || !picked.length ? '' : ' · choose the post, then Save'}`); $('#save').disabled = !dirty || !cur; };
 
 function toggle(p) {
-  if (!cur) return status('choose a post first');
   picked = picked.includes(p) ? picked.filter((x) => x !== p) : [...picked, p].sort();
   dirty = true;
   document.querySelector(`.item[data-p="${CSS.escape(p)}"]`)?.classList.toggle('on', picked.includes(p));
