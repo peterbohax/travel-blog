@@ -39,7 +39,8 @@
 </head>
 <body>
 <div id="login" hidden>
-  <p>Log in to the <a href="../" style="color:#8cf">editor</a> once on this device, then reload this page.</p>
+  <p>GitHub login needed (it also renews the editor's login).</p>
+  <button class="save" id="signin">Sign in with GitHub</button>
 </div>
 <header id="top" hidden>
   <select id="post"></select>
@@ -93,6 +94,31 @@ const setMedia = (md, list) => {
   return ['', f, ...rest].join('---');
 };
 const raw = async (path) => (await gh(`contents/${path}?ref=${BRANCH}`, { headers: { Accept: 'application/vnd.github.raw' } })).text();
+
+// Same GitHub login as the editor (/oauth handshake); the new token is stored for the editor too.
+function signIn() {
+  const win = open('/oauth/auth', 'gh-login', 'width=600,height=700');
+  addEventListener('message', function onMsg(e) {
+    if (e.origin !== location.origin || typeof e.data !== 'string') return;
+    if (e.data === 'authorizing:github') return win.postMessage(e.data, location.origin);
+    const m = /^authorization:github:(success|error):(.*)$/s.exec(e.data);
+    if (!m) return;
+    removeEventListener('message', onMsg);
+    const res = JSON.parse(m[2]);
+    if (m[1] !== 'success') return alert(res.message || 'GitHub login failed');
+    token = res.token;
+    try {
+      const u = JSON.parse(localStorage.getItem('sveltia-cms.user') || 'null');
+      if (u) localStorage.setItem('sveltia-cms.user', JSON.stringify({ ...u, token }));
+    } catch {}
+    $('#login').hidden = true;
+    load().catch(fail);
+  });
+}
+const fail = (e) => {
+  if (/GitHub 401/.test(e.message)) { token = null; $('#top').hidden = true; $('#login').hidden = false; }
+  else status(e.message);
+};
 
 async function load() {
   if (!token) { $('#login').hidden = false; return; }
@@ -211,7 +237,8 @@ $('#stage').addEventListener('touchend', (e) => {
   x0 = null;
 });
 addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
-load().catch((e) => status(e.message));
+$('#signin').onclick = signIn;
+load().catch(fail);
 </script>
 </body>
 </html>
