@@ -133,17 +133,18 @@ async function load() {
   }));
   posts = meta.sort((a, b) => a.date.localeCompare(b.date));
   posts.forEach((p, i) => { p.until = posts.slice(i + 1).find((q) => q.date > p.date)?.date || '9999'; });
-  $('#post').innerHTML = posts.map((p) => `<option value="${p.slug}">${p.date} · ${p.place}</option>`).join('');
+  // No post is chosen until you choose one: nothing starts ticked.
+  $('#post').innerHTML = '<option value="">Choose a post…</option>' + [...posts].reverse().map((p) => `<option value="${p.slug}">${p.date} · ${p.place}</option>`).join('');
   const want = new URLSearchParams(location.search).get('post');
   if (want && posts.some((p) => p.slug === want)) $('#post').value = want;
   await openPost();
 }
 
 async function openPost() {
-  if (dirty && !confirm('Discard unsaved picks?')) { $('#post').value = cur.slug; return; }
-  cur = posts.find((p) => p.slug === $('#post').value);
-  history.replaceState(null, '', `?post=${cur.slug}`);
-  picked = getMedia(await raw(`src/content/posts/${cur.slug}/index.en.md`));
+  if (dirty && !confirm('Discard unsaved picks?')) { $('#post').value = cur ? cur.slug : ''; return; }
+  cur = posts.find((p) => p.slug === $('#post').value) || null;
+  history.replaceState(null, '', cur ? `?post=${cur.slug}` : location.pathname);
+  picked = cur ? getMedia(await raw(`src/content/posts/${cur.slug}/index.en.md`)) : [];
   dirty = false;
   render();
 }
@@ -160,9 +161,10 @@ function render() {
     </div>`).join('')}</div>` : '<p style="color:var(--dim)">Nothing picked yet.</p>';
   updateStatus();
 }
-const updateStatus = () => { status(`${picked.length} picked · ${shown.length} shown`); $('#save').disabled = !dirty; };
+const updateStatus = () => { status(cur ? `${picked.length} picked · ${shown.length} shown` : `${shown.length} photos and videos`); $('#save').disabled = !dirty || !cur; };
 
 function toggle(p) {
+  if (!cur) return status('choose a post first');
   picked = picked.includes(p) ? picked.filter((x) => x !== p) : [...picked, p].sort();
   dirty = true;
   document.querySelector(`.item[data-p="${CSS.escape(p)}"]`)?.classList.toggle('on', picked.includes(p));
