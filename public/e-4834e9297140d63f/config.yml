@@ -17,8 +17,8 @@ media_libraries:
 
 i18n:
   structure: multiple_files
-  locales: [en, hu]
-  default_locale: en
+  locales: [hu, en]
+  default_locale: hu
 
 collections:
   - name: posts
