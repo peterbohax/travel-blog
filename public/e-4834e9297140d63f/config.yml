@@ -36,5 +36,5 @@ collections:
     fields:
       - { name: date, label: Date, widget: datetime, time_format: false, format: "YYYY-MM-DD", i18n: duplicate }
       - { name: place, label: Place, widget: string, hint: "Any place, e.g. Tonsai Beach", i18n: duplicate }
-      - { name: media, label: Photos & videos, widget: file, multiple: true, accept: "image/*,video/*", required: false, default: [], i18n: duplicate, hint: "Pick with full-size view and full video playback: open /e-4834e9297140d63f/pick/" }
+      - { name: media, label: Photos & videos, widget: file, multiple: true, accept: "image/*,video/*", required: false, default: [], i18n: duplicate, hint: "[Open the picker (full-size photos, full videos)](https://blog.peterbohacs.com/e-4834e9297140d63f/pick/)" }
       - { name: body, label: Text, widget: markdown, required: false, buttons: [bold, italic, link, heading-two, quote, bulleted-list, numbered-list], editor_components: [], i18n: true }
