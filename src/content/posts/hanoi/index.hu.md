@@ -1,6 +1,6 @@
 ---
 date: 2026-10-04
-place: Hanoi
+place: Hanoi, Vietnám
 media:
   - /media/2026-10-11-img-20261011-134515.jpg
   - /media/2026-10-11-img-20261011-134139.jpg
