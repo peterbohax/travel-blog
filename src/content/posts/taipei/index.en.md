@@ -1,7 +1,8 @@
 ---
 date: 2026-10-23
 place: Taipei
-cover: ../../../assets/taipei/champi-over-taiwan.jpg
+media:
+  - /media/2026-10-23-champi-over-taiwan.jpg
 draft: false
 title: Taipei, take two
 ---
