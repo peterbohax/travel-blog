@@ -1,6 +1,6 @@
 ---
 date: 2026-10-13
-place: Ha Long Bay (Lan Ha Bay, Cat Ba)
+place: Ha Long Bay, Vietnám
 media:
   - /media/2026-10-13-img-20261013-142335.jpg
   - /media/2026-10-13-img-20261013-151856.jpg
