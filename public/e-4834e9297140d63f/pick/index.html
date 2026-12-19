@@ -24,6 +24,7 @@
   .item.on { border-color: var(--pick); }
   .item .tick { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; background: #0008; color: #fff; font-size: 18px; display: grid; place-items: center; cursor: pointer; }
   .item.on .tick { background: var(--pick); border-color: var(--pick); color: #000; }
+  .item .day { position: absolute; left: 6px; top: 6px; background: #000b; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
   .item .vid { position: absolute; left: 6px; bottom: 6px; background: #000b; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
   #view { position: fixed; inset: 0; z-index: 20; background: #000; display: none; }
   #view.open { display: block; }
@@ -44,7 +45,6 @@
 </div>
 <header id="top" hidden>
   <select id="post"></select>
-  <label><input type="checkbox" id="all"> all days</label>
   <label><input type="checkbox" id="onlyPicked"> picked only</label>
   <span id="status"></span>
   <button class="save" id="save" disabled>Save</button>
@@ -63,7 +63,7 @@
 </div>
 
 <script>
-// Hand-picking photos/videos for a post. Every NAS file in public/media is listed by day;
+// Hand-picking photos/videos for a post. Every NAS file in public/media is one timeline, newest first;
 // click one to see it full-size (videos play in full), tick to pick, Save writes the post's media list
 // (both languages) in one commit. Uses the GitHub login of the editor on this same site.
 const REPO = 'peterbohax/travel-blog', BRANCH = 'main';
@@ -150,15 +150,14 @@ async function openPost() {
 
 const day = (p) => p.slice(7, 17);
 function render() {
-  const all = $('#all').checked, only = $('#onlyPicked').checked;
-  shown = media.filter((p) => (all || (day(p) >= cur.date && day(p) < cur.until)) && (!only || picked.includes(p)));
-  const byDay = {};
-  shown.forEach((p) => (byDay[day(p)] ||= []).push(p));
-  $('#list').innerHTML = Object.keys(byDay).length ? Object.entries(byDay).map(([d, list]) => `<h2>${d} · ${list.length}</h2><div class="grid">${list.map((p) => `
+  const only = $('#onlyPicked').checked;
+  shown = media.filter((p) => !only || picked.includes(p)).reverse();
+  $('#list').innerHTML = shown.length ? `<div class="grid" style="margin-top:12px">${shown.map((p) => `
     <div class="item${picked.includes(p) ? ' on' : ''}" data-p="${p}">
       ${isVideo(p) ? `<video src="${p}#t=0.5" preload="metadata" muted playsinline></video><span class="vid">▶ video</span>` : `<img src="${p}" loading="lazy" decoding="async" alt="">`}
+      <span class="day">${day(p)}</span>
       <span class="tick">✓</span>
-    </div>`).join('')}</div>`).join('') : '<p style="color:var(--dim)">Nothing for these days yet. Tick “all days” to see everything.</p>';
+    </div>`).join('')}</div>` : '<p style="color:var(--dim)">Nothing picked yet.</p>';
   updateStatus();
 }
 const updateStatus = () => { status(`${picked.length} picked · ${shown.length} shown`); $('#save').disabled = !dirty; };
@@ -207,7 +206,6 @@ async function save() {
 }
 
 $('#post').onchange = openPost;
-$('#all').onchange = render;
 $('#onlyPicked').onchange = render;
 $('#save').onclick = save;
 $('#list').onclick = (e) => {
