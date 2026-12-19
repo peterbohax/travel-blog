@@ -9,13 +9,9 @@ Static Astro site on Cloudflare Pages (free: unlimited static traffic, no Worker
 
 New story = copy an existing folder, change the front matter.
 
-## Photos from the phone
-Phone → NAS (DS920+) → Mac → blog:
-1. One-time setup on the phone: in the **Synology Drive** app, turn on Photo Backup with the destination `My Drive/PhoneBackup`.
-2. Synology Drive Client on the Mac syncs My Drive to `~/Movies/TV`, so the backup shows up in `~/Movies/TV/PhoneBackup`.
-3. `npm run photos -- <story>` picks the photos taken during that story's stays, within 60 km of its places (60 photos max). Delete the ones you don't want.
-
-Photos get resized to 2400px and rotated; all metadata, GPS included, is stripped. HEIC files are converted. The first photo becomes the cover unless `cover:` is set.
+## Photos and videos
+`npm run nas-sync` copies new phone photos and videos from the NAS into `public/media`.
+You pick them by hand in the picker (`/e-4834e9297140d63f/pick/`): full-size photos, full videos. Nothing is picked automatically.
 
 ## Route
 `src/data/trips.json` is regenerated on every build from the travel app's data. It includes finished stays only, with no dates and no upcoming locations.

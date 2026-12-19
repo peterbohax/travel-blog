@@ -6,7 +6,6 @@
     "dev": "astro dev",
     "build": "node tools/trips.mjs && astro build",
     "preview": "astro preview",
-    "photos": "node tools/photos.mjs",
     "translate": "node tools/translate.mjs",
     "deploy": "npm run build && wrangler pages deploy dist --project-name travel-blog-bohax --branch main",
     "nas-sync": "node tools/nas-sync.mjs"
